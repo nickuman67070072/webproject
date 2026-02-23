@@ -20,7 +20,7 @@ app.get('/register', (req, res) => {
 });
 
 app.get('/learn', (req, res) => {
-    res.render('learn');
+    res.render('learn', {page: 'learn'});
 });
 
 
