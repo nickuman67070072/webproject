@@ -174,3 +174,9 @@ body {
         transform: translateY(0);
     }
 }
+
+.error-message {
+  color: red;
+  font-size: 13px;
+  margin-top: 5px;
+}

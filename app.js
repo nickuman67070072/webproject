@@ -1,33 +1,149 @@
 const express = require('express');
 const path = require('path');
+const sqlite3 = require('sqlite3').verbose();
 
 const app = express();
 const port = 3000;
 
+/* =========================
+   DATABASE
+========================= */
+const db = new sqlite3.Database('./users.db', (err) => {
+    if (err) {
+        console.error("Database connection error:", err.message);
+    } else {
+        console.log("Connected to SQLite database");
+    }
+});
+
+/* =========================
+   MIDDLEWARE
+========================= */
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.urlencoded({ extended: true }));
 app.set('view engine', 'ejs');
 
+/* =========================
+   GET ROUTES (ของเดิมคุณ)
+========================= */
 app.get('/', (req, res) => {
-    res.render('login', {page: 'login'});
+    res.render('login', { page: 'login' });
 });
 
 app.get('/login', (req, res) => {
-    res.render('login', {page: 'login'});
+    res.render('login', { page: 'login' });
 });
 
 app.get('/register', (req, res) => {
-    res.render('register', {page: 'register'});
+    res.render('register', { page: 'register' });
 });
 
 app.get('/learn', (req, res) => {
-    res.render('learn', {page: 'learn'});
+    res.render('learn', { page: 'learn' });
 });
 
 app.get('/learnadmin', (req, res) => {
-    res.render('learnadmin', {page: 'learnadmin'});
+    res.render('learnadmin', { page: 'learnadmin' });
+});
+
+/* =========================
+   POST ROUTES (เพิ่มใหม่)
+========================= */
+
+/* ===== REGISTER ===== */
+app.post('/register', (req, res) => {
+    const { username, password, confirm } = req.body;
+
+    if (!username || !password || !confirm) {
+        return res.json({
+            success: false,
+            message: "กรุณากรอกข้อมูลให้ครบ"
+        });
+    }
+
+    if (password !== confirm) {
+        return res.json({
+            success: false,
+            message: "รหัสผ่านไม่ตรงกัน"
+        });
+    }
+
+    const sql = `INSERT INTO users (username, password) VALUES (?, ?)`;
+
+    db.run(sql, [username, password], function (err) {
+        if (err) {
+            return res.json({
+                success: false,
+                message: "Username ซ้ำ หรือเกิดข้อผิดพลาด"
+            });
+        }
+
+        console.log("User registered:", username);
+
+        res.json({
+            success: true,
+            message: "สมัครสมาชิกสำเร็จ"
+        });
+    });
 });
 
 
+/* ===== LOGIN ===== */
+app.post('/login', (req, res) => {
+    const { username, password } = req.body;
+
+    const sql = `SELECT * FROM users WHERE username = ? AND password = ?`;
+
+    db.get(sql, [username, password], (err, row) => {
+        if (row) {
+            res.json({ success: true });
+        } else {
+            res.json({ success: false, message: "Username หรือ Password ไม่ถูกต้อง" });
+        }
+    });
+});
+
+/* ===== FORGOT PASSWORD ===== */
+app.post('/forgot', (req, res) => {
+    const { username, newpassword } = req.body;
+
+    if (!username || !newpassword) {
+        return res.json({
+            success: false,
+            message: "กรุณากรอกข้อมูลให้ครบ"
+        });
+    }
+
+    const sql = `UPDATE users SET password = ? WHERE username = ?`;
+
+    db.run(sql, [newpassword, username], function (err) {
+        if (err) {
+            return res.json({
+                success: false,
+                message: "เกิดข้อผิดพลาด"
+            });
+        }
+
+        if (this.changes === 0) {
+            return res.json({
+                success: false,
+                message: "ไม่พบผู้ใช้งาน"
+            });
+        }
+
+        console.log("Password updated:", username);
+
+        res.json({
+            success: true,
+            message: "เปลี่ยนรหัสผ่านสำเร็จ"
+        });
+    });
+});
+
+
+/* =========================
+   START SERVER
+========================= */
 app.listen(port, () => {
     console.log(`Server running at http://localhost:${port}`);
 });
