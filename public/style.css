@@ -1,5 +1,7 @@
 body{
+    margin: 0;
     background-color: #F9F8FA;
+    font-family: 'IBM Plex Serif', serif;
 }
 nav {
     display: flex;
