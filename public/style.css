@@ -4,6 +4,8 @@ body{
     font-family: 'IBM Plex Serif', serif;
 }
 nav {
+    position: relative;
+    z-index: 1000;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -29,33 +31,30 @@ nav ul li a.active{
 }
 .main {
     position: relative;
-    font-size: 32px;
+    z-index: 1;
+    font-size: 30px;
     height: 500px;
     display: flex;
     align-items: center;
-    padding: 0 80px;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    overflow: visible;
+    justify-content: space-between;
+    padding: 100px 80px;
 }
 
+.images {
+    display: flex;
+    flex-direction: column;
+    justify-content: left;
+}
 .img-1 {
-    position: absolute;
-    right: 0%;
-    top: 5%;
-    height: 110%;
-    width: auto;
-    object-fit: cover;
-    z-index: 1;
+    height: auto;
+    max-width: 700px;
+    width: 100%;
 }
 
 .img-2 {
-    position: absolute;
-    right: 8%;
-    top: 115%;
-    height: 40%;
-    width: auto;
-    object-fit: cover;
-    z-index: 1;
+    height: auto;
+    max-width: 700px;
+    width: 100%;
 }
 
 .register {
@@ -145,21 +144,6 @@ nav ul li a.active{
 
 @media (max-width: 1400px) {
 
-    .main {
-        font-size: 26px;
-        height: 420px;
-        padding: 0 60px;
-    }
-
-    .img-1 {
-        height: 95%;
-    }
-
-    .img-2 {
-        height: 35%;
-        top: 105%;
-    }
-
     .register {
         width: 220px;
         height: 60px;
@@ -180,11 +164,17 @@ nav ul li a.active{
 @media (max-width: 1100px) {
 
     .main {
+        flex-direction: column;
+        text-align: center;
         font-size: 22px;
         height: 360px;
         padding: 0 40px;
+        gap: 20px;
     }
 
+    .maintext {
+        margin-bottom: 10px;
+    }
     .img-1 {
         height: 85%;
     }
