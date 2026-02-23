@@ -1,11 +1,42 @@
 <nav>
-        <div class = "logo">
-            &lt;/&gt; สอน code
-        </div>
-        <ul>
-            <li><a href="/" class="<%= page === 'login' ? 'active' : '' %>">หน้าหลัก</a></li>
-            <li><a href="/learn" class="<%= page === 'learn' ? 'active' : '' %>">คอร์สเรียน</a></li>
-            <li><a href="/register" class="<%= page === 'register' ? 'active' : '' %>">หน้าสมัครสมาชิก</a></li>
-            <li><a href="#">profile</a></li>
-        </ul>
+    <div class="logo">
+        &lt;/&gt; สอน code
+    </div>
+
+    <ul>
+        <li>
+            <a href="/" class="<%= request.path === '/' ? 'active' : '' %>">
+                หน้าหลัก
+            </a>
+        </li>
+
+        <li>
+            <a href="/learn" class="<%= request.path === '/learn' ? 'active' : '' %>">
+                คอร์สเรียน
+            </a>
+        </li>
+
+        <% if (!user) { %>
+    <li>
+        <a href="/register" class="<%= request.path === '/register' ? 'active' : '' %>">
+            สมัครสมาชิก
+        </a>
+    </li>
+    <li>
+        <a href="/profile" class="<%= request.path === '/login' ? 'active' : '' %>">
+            Profile
+        </a>
+    </li>
+<% } else { %>
+    <li>
+        <a href="/register" class="<%= request.path === '/register' ? 'active' : '' %>">
+            สมัครสมาชิก
+        </a>
+    </li>
+    <li>
+        <a href="/profile">Profile</a>
+    </li>
+<% } %>
+
+    </ul>
 </nav>

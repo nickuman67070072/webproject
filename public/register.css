@@ -174,3 +174,17 @@ body {
         transform: translateY(0);
     }
 }
+.forgot-password {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.forgot-password a {
+    text-decoration: none;
+    font-size: 14px;
+    color: #666;
+}
+
+.forgot-password a:hover {
+    text-decoration: underline;
+}
