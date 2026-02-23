@@ -19,49 +19,88 @@
 
     <!-- LOGIN -->
     <div class="form-container active" id="login">
-      <div class="form-group">
-        <label>ชื่อผู้ใช้งาน / อีเมล</label>
-        <input type="text">
+      <form method="POST" action="/login">
+
+        <div class="form-group">
+          <label>ชื่อผู้ใช้งาน / อีเมล</label>
+          <input type="text" name="username" required>
+        </div>
+
+        <div class="form-group">
+          <label>รหัสผ่าน</label>
+          <input type="password" name="password" required>
+          <!-- 🔴 เพิ่ม error ใต้ password -->
+          <div id="login-error" class="error-message"></div>
+        </div>
+
+        <button type="submit" class="login-btn">
+          เข้าสู่ระบบ
+        </button>
+
+      </form>
+
+      <div class="forgot switch-link" data-target="forgot">
+        ลืมรหัสผ่าน?
       </div>
-      <div class="form-group">
-        <label>รหัสผ่าน</label>
-        <input type="password">
-      </div>
-      <button class="login-btn">เข้าสู่ระบบ</button>
-      <div class="forgot switch-link" data-target="forgot">ลืมรหัสผ่าน?</div>
     </div>
 
     <!-- REGISTER -->
     <div class="form-container" id="register">
-      <div class="form-group">
-        <label>ชื่อผู้ใช้งาน / อีเมล</label>
-        <input type="text">
-      </div>
-      <div class="form-group">
-        <label>รหัสผ่าน</label>
-        <input type="password">
-      </div>
-      <div class="form-group">
-        <label>ยืนยันรหัสผ่าน</label>
-        <input type="password">
-      </div>
-      <button class="login-btn">ลงทะเบียน</button>
+      <form method="POST" action="/register">
+
+        <div class="form-group">
+          <label>ชื่อผู้ใช้งาน / อีเมล</label>
+          <input type="text" name="username" required>
+        </div>
+
+        <div class="form-group">
+          <label>รหัสผ่าน</label>
+          <input type="password" name="password" required>
+        </div>
+
+        <div class="form-group">
+          <label>ยืนยันรหัสผ่าน</label>
+          <input type="password" name="confirm" required>
+          <div id="register-error" class="error-message"></div>
+        </div>
+
+        <button type="submit" class="login-btn">
+          ลงทะเบียน
+        </button>
+
+      </form>
     </div>
 
     <!-- FORGOT -->
     <div class="form-container" id="forgot">
-      <h3 style="text-align:center; margin-bottom:20px;">ลืมรหัสผ่าน?</h3>
-      <div class="form-group">
-        <label>ชื่อผู้ใช้งาน / อีเมล</label>
-        <input type="text">
-      </div>
-      <button class="login-btn">เปลี่ยนรหัสผ่าน</button>
+      <form method="POST" action="/forgot">
+
+        <div class="form-group">
+          <label>ชื่อผู้ใช้งาน / อีเมล</label>
+          <input type="text" name="username" required>
+        </div>
+
+        <div class="form-group">
+          <label>รหัสผ่านใหม่</label>
+          <input type="password" name="newpassword" required>
+        </div>
+        <div class="form-group">
+          <label>รหัสผ่านใหม่</label>
+          <input type="password" name="newpassword" required>
+          <div id="forgot-error" class="error-message"></div>
+        </div>
+        <button type="submit" class="login-btn">
+          เปลี่ยนรหัสผ่าน
+        </button>
+
+      </form>
     </div>
 
   </div>
 </div>
 
 <script>
+/* TAB SYSTEM (ของเดิมคุณ) */
 const tabs = document.querySelectorAll(".tab-link");
 const forms = document.querySelectorAll(".form-container");
 const switchLinks = document.querySelectorAll(".switch-link");
@@ -84,6 +123,99 @@ switchLinks.forEach(link => {
   link.addEventListener("click", () => {
     switchForm(link.dataset.target);
   });
+});
+
+
+/* 🔥 เพิ่ม AJAX LOGIN (ไม่ลบของเดิม) */
+const loginForm = document.querySelector('#login form');
+const errorBox = document.getElementById('login-error');
+
+loginForm.addEventListener("submit", async function(e) {
+  e.preventDefault(); // ❗ ไม่ให้ reload หน้า
+
+  errorBox.textContent = ""; // ล้าง error เก่า
+
+  const formData = new FormData(loginForm);
+  const data = new URLSearchParams(formData);
+
+  const res = await fetch("/login", {
+    method: "POST",
+    body: data
+  });
+
+  const result = await res.json();
+
+  if (result.success) {
+    window.location.href = "/learn";
+  } else {
+    errorBox.textContent = result.message;
+  }
+});
+
+/* 🔥 AJAX FORGOT PASSWORD */
+const forgotForm = document.querySelector('#forgot form');
+const forgotErrorBox = document.getElementById('forgot-error');
+
+forgotForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  forgotErrorBox.textContent = "";
+
+  const formData = new FormData(forgotForm);
+  const data = new URLSearchParams(formData);
+
+  const res = await fetch("/forgot", {
+    method: "POST",
+    body: data
+  });
+
+  const result = await res.json();
+
+  if (result.success) {
+    forgotErrorBox.style.color = "green";
+    forgotErrorBox.textContent = result.message;
+
+    // เปลี่ยนกลับไปหน้า login อัตโนมัติ
+    setTimeout(() => {
+      switchForm("login");
+    }, 1500);
+
+  } else {
+    forgotErrorBox.style.color = "red";
+    forgotErrorBox.textContent = result.message;
+  }
+});
+const registerForm = document.querySelector('#register form');
+const registerErrorBox = document.getElementById('register-error');
+
+registerForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  registerErrorBox.textContent = "";
+
+  const formData = new FormData(registerForm);
+  const data = new URLSearchParams(formData);
+
+  const res = await fetch("/register", {
+    method: "POST",
+    body: data
+  });
+
+  const result = await res.json();
+
+  if (result.success) {
+    registerErrorBox.style.color = "green";
+    registerErrorBox.textContent = result.message;
+
+    // กลับไปหน้า login หลัง 1.5 วิ
+    setTimeout(() => {
+      switchForm("login");
+    }, 1500);
+
+  } else {
+    registerErrorBox.style.color = "red";
+    registerErrorBox.textContent = result.message;
+  }
 });
 </script>
 
