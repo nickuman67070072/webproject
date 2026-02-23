@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auth</title>
+<link rel="stylesheet" href="/register.css">
+</head>
+<body>
+
+<div class="main">
+  <div class="box">
+
+    <!-- TAB -->
+    <ul class="tabs">
+      <li><a class="tab-link active" data-target="login">เข้าสู่ระบบ</a></li>
+      <li><a class="tab-link" data-target="register">ลงทะเบียน</a></li>
+    </ul>
+
+    <!-- LOGIN -->
+    <div class="form-container active" id="login">
+      <div class="form-group">
+        <label>ชื่อผู้ใช้งาน / อีเมล</label>
+        <input type="text">
+      </div>
+      <div class="form-group">
+        <label>รหัสผ่าน</label>
+        <input type="password">
+      </div>
+      <button class="login-btn">เข้าสู่ระบบ</button>
+      <div class="forgot switch-link" data-target="forgot">ลืมรหัสผ่าน?</div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="form-container" id="register">
+      <div class="form-group">
+        <label>ชื่อผู้ใช้งาน / อีเมล</label>
+        <input type="text">
+      </div>
+      <div class="form-group">
+        <label>รหัสผ่าน</label>
+        <input type="password">
+      </div>
+      <div class="form-group">
+        <label>ยืนยันรหัสผ่าน</label>
+        <input type="password">
+      </div>
+      <button class="login-btn">ลงทะเบียน</button>
+    </div>
+
+    <!-- FORGOT -->
+    <div class="form-container" id="forgot">
+      <h3 style="text-align:center; margin-bottom:20px;">ลืมรหัสผ่าน?</h3>
+      <div class="form-group">
+        <label>ชื่อผู้ใช้งาน / อีเมล</label>
+        <input type="text">
+      </div>
+      <button class="login-btn">เปลี่ยนรหัสผ่าน</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const tabs = document.querySelectorAll(".tab-link");
+const forms = document.querySelectorAll(".form-container");
+const switchLinks = document.querySelectorAll(".switch-link");
+
+function switchForm(targetId) {
+  forms.forEach(f => f.classList.remove("active"));
+  tabs.forEach(t => t.classList.remove("active"));
+
+  document.getElementById(targetId).classList.add("active");
+  document.querySelector(`[data-target="${targetId}"]`)?.classList.add("active");
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    switchForm(tab.dataset.target);
+  });
+});
+
+switchLinks.forEach(link => {
+  link.addEventListener("click", () => {
+    switchForm(link.dataset.target);
+  });
+});
+</script>
+
+</body>
+</html>
