@@ -23,6 +23,10 @@ app.get('/learn', (req, res) => {
     res.render('learn', {page: 'learn'});
 });
 
+app.get('/learnadmin', (req, res) => {
+    res.render('learnadmin', {page: 'learnadmin'});
+});
+
 
 app.listen(port, () => {
     console.log(`Server running at http://localhost:${port}`);

@@ -57,8 +57,24 @@
     transition: 0.3s ease;
     align-self: center;
 }
-
+.btn-2{
+    display: inline-block;
+    margin-top: 10px;
+    padding: 12px 40px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #FF3C00, #F16529);
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s ease;
+    align-self: center;
+}
 .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(40,97,177,0.3);
+}
+.btn-2:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 20px rgba(40,97,177,0.3);
 }
