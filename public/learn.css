@@ -5,7 +5,16 @@
     gap: 35px;
     padding: 60px 80px;
 }
+.membership {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 50px;
+    padding: 60px 80px;
+    justify-content: center;
+}
 .card {
+    flex: 1 1 320px;
+    max-width: 380px;
     background: #fff;
     border-radius: 18px;
     padding: 35px 25px;
@@ -70,6 +79,19 @@
     transition: 0.3s ease;
     align-self: center;
 }
+.btn-3{
+    display: inline-block;
+    margin-top: 10px;
+    padding: 12px 40px;
+    border-radius: 12px;
+    background: grey;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s ease;
+    align-self: center;
+}
 .btn:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 20px rgba(40,97,177,0.3);
@@ -78,7 +100,63 @@
     transform: translateY(-3px);
     box-shadow: 0 8px 20px rgba(40,97,177,0.3);
 }
+.btn-3:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(40,97,177,0.3);
+}
+.feature-list {
+    list-style: none;
+    margin: 20px 0;
+}
+.feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.circle {
+    height: 22px;
+    width: 22px;
+    border-radius: 50%;
+    background-color: rgb(79, 179, 79);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.circle-red {
+    background-color: rgb(209, 83, 83);
+}
+.checkmark {
+    width: 5px;
+    height: 9px;
+    border-bottom: 2px solid white;
+    border-right: 2px solid white;
+    transform: rotate(45deg) translateY(-1px) translateX(-1px);
+}
+.cross {
+    position: relative;
+    width: 12px;
+    height: 12px;
+}
+.cross::before,
+.cross::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 12px;
+    background: white;
+    transform-origin: center;
+}
 
+.cross::before {
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.cross::after {
+    transform: translateX(-50%) rotate(-45deg);
+}
 @keyframes fadeUp {
     from {
         opacity: 0;

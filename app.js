@@ -46,6 +46,10 @@ app.get('/learnadmin', (req, res) => {
     res.render('learnadmin', { page: 'learnadmin' });
 });
 
+app.get('/member', (req, res) => {
+    res.render('member', { page: 'member' });
+});
+
 /* =========================
    POST ROUTES (เพิ่มใหม่)
 ========================= */
