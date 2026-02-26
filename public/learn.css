@@ -12,6 +12,31 @@
     padding: 60px 80px;
     justify-content: center;
 }
+
+.membership div a {
+    margin-top: auto;
+    width: 60%;
+    font-size: large;
+    padding: 15px;
+}
+
+.membership div h3{
+    font-size: 32px;
+}
+
+.price {
+    text-align: center;
+}
+
+.price h1 {
+    font-size: 62px;
+    margin: 0;
+}
+
+.price span {
+    margin: 0;
+    font-size: 18px;
+}
 .card {
     flex: 1 1 320px;
     max-width: 380px;
@@ -157,6 +182,27 @@
 .cross::after {
     transform: translateX(-50%) rotate(-45deg);
 }
+
+.premium {
+    position: relative;
+    overflow: hidden;
+}
+
+.banner {
+    background: linear-gradient(90deg, #2861B1, #11294B);
+    top: 0;
+    left: 0;
+    position: absolute;
+    width: 100%;
+    height: 40px;
+}
+
+.banner p {
+    text-align: center;
+    color: #fff;
+    font-size: 12px;
+}
+
 @keyframes fadeUp {
     from {
         opacity: 0;

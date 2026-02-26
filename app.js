@@ -50,6 +50,9 @@ app.get('/member', (req, res) => {
     res.render('member', { page: 'member' });
 });
 
+app.get('/premium-reg', (req, res) => {
+    res.render('premium-reg', { page: 'premium-reg' });
+});
 /* =========================
    POST ROUTES (เพิ่มใหม่)
 ========================= */
