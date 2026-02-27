@@ -1,4 +1,5 @@
 const express = require('express');
+const session = require('express-session');
 const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
 
@@ -19,6 +20,13 @@ const db = new sqlite3.Database('./users.db', (err) => {
 /* =========================
    MIDDLEWARE
 ========================= */
+app.use(session({
+    secret: 'your-secret-key-for-your-store', 
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 24 * 60 * 60000 }
+}));
+
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 app.set('view engine', 'ejs');
@@ -46,7 +54,7 @@ app.get('/learnadmin', (req, res) => {
     res.render('learnadmin', { page: 'learnadmin' });
 });
 
-app.get('/member', (req, res) => {
+app.get('/membership', (req, res) => {
     res.render('member', { page: 'member' });
 });
 
@@ -103,6 +111,10 @@ app.post('/login', (req, res) => {
 
     db.get(sql, [username, password], (err, row) => {
         if (row) {
+            req.session.user = {
+                username: row.username,
+                role: row.role
+            };
             res.json({ success: true });
         } else {
             res.json({ success: false, message: "Username หรือ Password ไม่ถูกต้อง" });
@@ -147,7 +159,33 @@ app.post('/forgot', (req, res) => {
     });
 });
 
+/* ===== UPDATE ROLE ===== */
+app.post('/update-role/:role', (req, res) => {
+    if (!req.session.user) {
+        return res.redirect('/register');
+    }
 
+    const role = req.params.role;
+    const username = req.session.user.username;
+
+    const sql = `UPDATE users SET role = ? WHERE username = ?`;
+
+    db.run(sql, [role, username], function (err) {
+        if (err) {
+            return res.send("Database error");
+        }
+
+        req.session.user.role = role;
+
+        console.log(`Role updated for ${username}: ${role}`);
+
+        if (role === 'premium') {
+                return res.redirect('/premium-reg');
+        } else {
+            return res.redirect('/');
+        }
+    });
+});
 /* =========================
    START SERVER
 ========================= */

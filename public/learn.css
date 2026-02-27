@@ -78,7 +78,9 @@
     text-align: left;
     flex-grow: 1;
 }
-
+button {
+    border: none;
+}
 .btn {
     display: inline-block;
     padding: 12px 40px;
@@ -203,6 +205,24 @@
     font-size: 12px;
 }
 
+.member-reg{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-top: 180px;
+    animation: fadeUp 0.8s ease forwards;
+}
+
+.member-reg .circle{
+    width: 60px;
+    height: 60px;
+}
+
+.member-reg .circle .checkmark{
+    width: 10px;
+    height: 20px;
+}
 @keyframes fadeUp {
     from {
         opacity: 0;
