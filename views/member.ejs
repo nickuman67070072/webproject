@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membership</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/learn.css">
+</head>
+<body>
+    <%- include("nav") %>
+    <section class="membership">
+        
+        <div class="card">
+            <h3>Free</h3>
+            <div class="price">
+                <h1>0 <span>baht/year</span></h1>
+            </div>
+            <ul class="feature-list">
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    ดูรายการคอร์สเรียน
+                </li>
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    ดูประวัติการเรียน
+                </li>
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    ตรวจสอบความคืบหน้าการเรียน
+                </li>
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    จัดการข้อมูลโปรไฟล์
+                </li>
+                <li>
+                    <div class="circle circle-red"><div class="cross"></div></div>
+                    สามารถเรียนเนื้อหาได้ทั้งหมด
+                </li>
+                <li>
+                    <div class="circle circle-red"><div class="cross"></div></div>
+                    ได้ทำแบบทดสอบ
+                </li>
+                <li>
+                    <div class="circle circle-red"><div class="cross"></div></div>
+                    ได้รับ E-Certificate
+                </li>
+            </ul>
+            <form action="/update-role/free" method="POST">
+                <button type="submit" class="btn-3">เลือกใช้ฟรี</button>
+            </form>
+        </div>
+
+        <div class="card premium">
+            <div class="banner">
+                <p>RECOMMENDED</p>
+            </div>
+            <h3>Premium</h3>
+            <div class="price">
+                <h1>199 <span>baht/year</span></h1>
+            </div>
+            <ul class="feature-list">
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                        ดูรายการคอร์สเรียน
+                </li>
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    ดูประวัติการเรียน
+                </li>
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    ตรวจสอบความคืบหน้าการเรียน
+                </li>
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    จัดการข้อมูลโปรไฟล์
+                </li>
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    สามารถเรียนเนื้อหาได้ทั้งหมด
+                </li>
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    ได้ทำแบบทดสอบ
+                </li>
+                <li>
+                    <div class="circle"><div class="checkmark"></div></div>
+                    ได้รับ E-Certificate
+                </li>
+            </ul>
+            <form action="/update-role/premium" method="POST">
+                <button type="submit" class="btn">สมัครสมาชิกพรีเมียม</button>
+            </form>
+        </div>
+    </section>
+    
+</body>
+</html>
