@@ -146,7 +146,7 @@ loginForm.addEventListener("submit", async function(e) {
   const result = await res.json();
 
   if (result.success) {
-    window.location.href = "/learn";
+    window.location.href = "/membership";
   } else {
     errorBox.textContent = result.message;
   }
