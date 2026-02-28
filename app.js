@@ -20,6 +20,8 @@ const db = new sqlite3.Database('./users.db', (err) => {
 /* =========================
    MIDDLEWARE
 ========================= */
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
 app.use(session({
     secret: 'your-secret-key-for-your-store', 
     resave: false,
@@ -64,6 +66,10 @@ app.get('/membership', (req, res) => {
 
 app.get('/premium-reg', (req, res) => {
     res.render('premium-reg', { page: 'premium-reg' });
+});
+
+app.get('/addhtml', (req, res) => {
+    res.render('addhtml', { page: 'addhtml' });
 });
 /* =========================
    POST ROUTES (เพิ่มใหม่)
@@ -190,6 +196,77 @@ app.post('/update-role/:role', (req, res) => {
         }
     });
 });
+
+const lessonDB = new sqlite3.Database('./addhtml.db', (err)=>{
+    if(err){
+        console.log("Lesson DB error:", err.message);
+    } else {
+        console.log("Connected to lessons database");
+    }
+});
+app.post("/add-lesson", (req, res) => {
+    const { title, content } = req.body
+
+    lessonDB.run(
+    `INSERT INTO lessons (title, content) VALUES (?, ?)`,
+    [title, content],
+    function(err) {
+
+        if (err) {
+            console.log(err.message)
+            return res.status(500).json({ success:false })
+        }
+
+        res.json({
+            success: true,
+            id: this.lastID
+        })
+    }
+    )
+})
+
+app.delete("/delete-lesson/:id", (req, res) => {
+
+    lessonDB.run("DELETE FROM lessons WHERE id = ?", [req.params.id], (err)=>{
+        if(err) return res.json({success:false})
+        res.json({success:true})
+    })
+})
+app.get("/lessons", (req, res) => {
+
+    lessonDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, rows) => {
+
+        if (err) return res.json([])
+
+        res.json(rows)
+    })
+})
+app.get("/lesson/:id", (req, res) => {
+
+    lessonDB.get(
+        "SELECT * FROM lessons WHERE id = ?",
+        [req.params.id],
+        (err, row) => {
+            if (err || !row) return res.json({})
+            res.json(row)
+        }
+    )
+})
+app.put("/update-lesson/:id", (req, res) => {
+
+    const { title, content } = req.body
+
+    lessonDB.run(
+        "UPDATE lessons SET title = ?, content = ? WHERE id = ?",
+        [title, content, req.params.id],
+        function(err){
+
+            if(err) return res.json({ success:false })
+
+            res.json({ success:true })
+        }
+    )
+})
 /* =========================
    START SERVER
 ========================= */

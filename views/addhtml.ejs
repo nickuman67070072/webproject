@@ -1,0 +1,300 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add HTML</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/add.css">
+</head>
+<body>
+    <%- include("nav") %>
+     <div class="container">
+        <!-- ปุ่มเพิ่ม -->
+        <div class="upload-card" onclick="openModal()">
+            <div class="circle">+</div>
+        </div>
+        <!-- รายการบทเรียน -->
+        <div id="lessonList"></div>
+    </div>
+<div id="lessonModal" class="modal">
+  <div class="modal-content">
+
+      <form id="saveForm">
+
+          <div class="modal-header">
+              <span class="close" onclick="closeModal()">×</span>
+              <h2>เพิ่มบทเรียน</h2>
+
+              <input type="text" name="title" 
+                     placeholder="ชื่อบทเรียน..." 
+                     required 
+                     style="width:100%; padding:8px; margin-top:10px;">
+              
+              <button type="button" onclick="addText()">+ เพิ่มข้อความ</button>
+          </div>
+          
+          <div class="modal-body">
+              <div id="editor" class="editor"></div>
+          </div>
+
+          <div class="modal-footer">
+
+              <button type="button" onclick="saveContent()">บันทึกบทเรียน</button>
+          </div>
+
+      </form>
+
+  </div>
+</div>
+
+<script>
+window.onload = function(){
+
+    fetch("/lessons")
+    .then(res => res.json())
+    .then(data => {
+
+        data.forEach(lesson => {
+            addLessonCard(lesson.id, lesson.title)
+        })
+
+    })
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+let editor = document.getElementById("editor");
+let modal = document.getElementById("lessonModal");
+
+/* ===== เปิด / ปิด Modal ===== */
+window.openModal = function(){
+
+    modal.style.display = "block";
+
+    // ล้างโหมดแก้ไข
+    const form = document.getElementById("saveForm");
+    delete form.dataset.editId;
+
+    // ล้างข้อมูลเก่า
+    document.querySelector('input[name="title"]').value = "";
+    document.getElementById("editor").innerHTML = "";
+}
+
+window.closeModal = function(){
+    modal.style.display = "none";
+}
+
+/* ===== สร้าง Block ===== */
+function createBlock(contentHTML, isEditable = false){
+
+    let block = document.createElement("div");
+    block.className = "block align-left";
+    block.draggable = true;
+
+    let content = document.createElement("div");
+    content.className = "block-content";
+    content.innerHTML = contentHTML;
+
+    if(isEditable){
+        content.contentEditable = true;
+    }
+
+    let toolbar = document.createElement("div");
+    toolbar.className = "block-toolbar";
+
+    toolbar.innerHTML = `
+        <button type="button"" onclick="setAlign(this,'left')">⬅</button>
+        <button type="button" onclick="setAlign(this,'center')">⬜</button>
+        <button type="button"  onclick="setAlign(this,'right')">➡</button>
+        <button type="button" onclick="deleteBlock(this)">🗑</button>
+    `;
+
+    block.appendChild(toolbar);
+    block.appendChild(content);
+
+    addDragEvents(block);
+    return block;
+}
+
+/* ===== เพิ่มข้อความ ===== */
+window.addText = function(){
+    let block = createBlock("พิมพ์ข้อความที่นี่...", true);
+    editor.appendChild(block);
+}
+
+/* ===== จัดตำแหน่ง ===== */
+window.setAlign = function(btn, align){
+    let block = btn.closest(".block");
+
+    block.classList.remove("align-left","align-center","align-right");
+
+    block.classList.add("align-" + align);
+}
+
+/* ===== ลบ Block ===== */
+window.deleteBlock = function(btn){
+    btn.closest(".block").remove();
+}
+
+/* ===== Drag Block ===== */
+function addDragEvents(element){
+    element.addEventListener("dragstart", ()=>{
+        element.classList.add("dragging");
+    });
+
+    element.addEventListener("dragend", ()=>{
+        element.classList.remove("dragging");
+    });
+}
+
+editor.addEventListener("dragover", (e)=>{
+    e.preventDefault();
+    const dragging = document.querySelector(".dragging");
+    const afterElement = getDragAfterElement(editor, e.clientY);
+
+    if(!dragging) return;
+
+    if(afterElement == null){
+        editor.appendChild(dragging);
+    } else {
+        editor.insertBefore(dragging, afterElement);
+    }
+});
+
+function getDragAfterElement(container, y){
+    const draggableElements = [...container.querySelectorAll(".block:not(.dragging)")];
+
+    return draggableElements.reduce((closest, child)=>{
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+
+        if(offset < 0 && offset > closest.offset){
+            return { offset: offset, element: child }
+        } else {
+            return closest
+        }
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+}
+
+/* ===== Drop รูป ===== */
+editor.addEventListener("drop", function(e){
+    e.preventDefault();
+
+    const files = e.dataTransfer.files;
+
+    for(let file of files){
+
+        if(file.type.startsWith("image/")){
+            const reader = new FileReader();
+
+            reader.onload = function(event){
+                let block = createBlock(
+                    `<img src="${event.target.result}">`,
+                    false
+                );
+                editor.appendChild(block);
+            };
+
+            reader.readAsDataURL(file);
+        }
+    }
+});
+
+/* ===== Save ===== */
+window.saveContent = function() {
+
+    const title = document.querySelector('input[name="title"]').value
+    const content = document.getElementById("editor").innerHTML
+    const editId = document.getElementById("saveForm").dataset.editId
+
+    if(!title){
+        alert("กรุณาใส่ชื่อบทเรียน")
+        return
+    }
+
+    const url = editId ? "/update-lesson/" + editId : "/add-lesson"
+    const method = editId ? "PUT" : "POST"
+
+    fetch(url, {
+        method: method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.success){
+            location.reload()
+        }
+    })
+}
+
+});
+window.onclick = function(event) {
+    let modal = document.getElementById("lessonModal");
+    if (event.target === modal) {
+        modal.style.display = "none";
+    }
+}
+function addLessonCard(id, title){
+
+    const list = document.getElementById("lessonList")
+    const index = list.children.length + 1
+
+    const card = document.createElement("div")
+    card.className = "lesson-card"
+
+    card.innerHTML = `
+        <span>${index}. ${title}</span>
+        <button class="delete-btn">❌</button>
+    `
+
+    // กดที่ card = แก้ไข
+    card.addEventListener("click", function(e){
+
+        // ถ้ากดปุ่มลบ ไม่ต้องเข้า edit
+        if(e.target.classList.contains("delete-btn")) return
+
+        editLesson(id)
+    })
+
+    // ปุ่มลบ
+    card.querySelector(".delete-btn")
+        .addEventListener("click", function(){
+            deleteLesson(id)
+        })
+
+    list.appendChild(card)
+}
+function deleteLesson(id){
+
+    fetch("/delete-lesson/" + id, {
+        method: "DELETE"
+    })
+    .then(res => res.json())
+    .then(data=>{
+        if(data.success){
+            location.reload()
+        }
+    })
+}
+function editLesson(id){
+
+    fetch("/lesson/" + id)
+    .then(res => res.json())
+    .then(data => {
+
+        openModal()
+
+        document.querySelector('input[name="title"]').value = data.title
+        document.getElementById("editor").innerHTML = data.content
+
+        // บอกว่ากำลังแก้ไข
+        document.getElementById("saveForm").dataset.editId = id
+    })
+}
+</script>
+</body>
+</html>
