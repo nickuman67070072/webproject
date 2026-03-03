@@ -86,8 +86,7 @@ window.closeModal = function(){
     modal.style.display = "none";
 }
 
-/* ===== สร้าง Block ===== */
-function createBlock(contentHTML, isEditable = false){
+window.createBlock = function(contentHTML, isEditable = false){
 
     let block = document.createElement("div");
     block.className = "block align-left";
@@ -206,7 +205,6 @@ editor.addEventListener("drop", function(e){
 window.saveContent = function() {
 
     const title = document.querySelector('input[name="title"]').value
-    const content = document.getElementById("editor").innerHTML
     const editId = document.getElementById("saveForm").dataset.editId
 
     if(!title){
@@ -214,17 +212,37 @@ window.saveContent = function() {
         return
     }
 
+    const blocks = document.querySelectorAll(".block")
+
+    let contentArray = []
+
+    blocks.forEach(block => {
+
+        const content = block.querySelector(".block-content").innerHTML
+
+        let align = "left"
+        if(block.classList.contains("align-center")) align = "center"
+        if(block.classList.contains("align-right")) align = "right"
+
+        contentArray.push({
+            content: content,
+            align: align
+        })
+    })
+
     const url = editId ? "/update-lesson/" + editId : "/add-lesson"
     const method = editId ? "PUT" : "POST"
 
     fetch(url, {
         method: method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content })
+        body: JSON.stringify({
+            title,
+            content: JSON.stringify(contentArray)
+        })
     })
     .then(res => res.json())
     .then(data => {
-
         if(data.success){
             location.reload()
         }
@@ -245,7 +263,7 @@ function addLessonCard(id, title){
 
     const card = document.createElement("div")
     card.className = "lesson-card"
-
+    card.style.animationDelay = ((index - 1) * 0.08) + "s"
     card.innerHTML = `
         <span>${index}. ${title}</span>
         <button class="delete-btn">❌</button>
@@ -289,9 +307,31 @@ function editLesson(id){
         openModal()
 
         document.querySelector('input[name="title"]').value = data.title
-        document.getElementById("editor").innerHTML = data.content
 
-        // บอกว่ากำลังแก้ไข
+        const editor = document.getElementById("editor")
+        editor.innerHTML = ""
+
+        let blocks
+
+        try {
+            blocks = JSON.parse(data.content)
+        } catch {
+            // ถ้าเป็น HTML เก่า
+            editor.innerHTML = data.content
+            document.getElementById("saveForm").dataset.editId = id
+            return
+        }
+
+        blocks.forEach(item => {
+
+            let block = createBlock(item.content, true)
+
+            block.classList.remove("align-left","align-center","align-right")
+            block.classList.add("align-" + item.align)
+
+            editor.appendChild(block)
+        })
+
         document.getElementById("saveForm").dataset.editId = id
     })
 }
