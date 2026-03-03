@@ -20,6 +20,8 @@ const db = new sqlite3.Database('./users.db', (err) => {
 /* =========================
    MIDDLEWARE
 ========================= */
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
 app.use(session({
     secret: 'your-secret-key-for-your-store', 
     resave: false,
@@ -65,6 +67,105 @@ app.get('/membership', (req, res) => {
 app.get('/premium-reg', (req, res) => {
     res.render('premium-reg', { page: 'premium-reg' });
 });
+
+app.get('/addhtml', (req, res) => {
+    res.render('addhtml', { page: 'addhtml' });
+});
+app.get('/addcss', (req, res) => {
+    res.render('addcss', { page: 'addcss' });
+});
+app.get("/learncss", (req, res) => {
+
+    cssDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err, rows) => {
+
+            if (err) {
+                console.log(err)
+                return res.send("Database Error")
+            }
+
+            res.render("learncss", {
+                lessons: rows,
+                page: "learn",
+                user: req.session.user
+            })
+        }
+    )
+})
+app.get("/learnhtml", (req, res) => {
+
+    lessonDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err, rows) => {
+
+            if (err) {
+                console.log(err)
+                return res.send("Database Error")
+            }
+
+            res.render("learnhtml", {
+                lessons: rows,
+                page: "learn",
+                user: req.session.user
+            })
+        }
+    )
+
+})
+app.get("/learncssview/:id", (req, res) => {
+
+    cssDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, lessons) => {
+
+        if (err) return res.send("Database error")
+
+        cssDB.get(
+            "SELECT * FROM lessons WHERE id = ?",
+            [req.params.id],
+            (err, currentLesson) => {
+
+                if (err || !currentLesson) {
+                    return res.send("Lesson not found")
+                }
+
+                res.render("learncssview", {
+                    lessons: lessons,
+                    lesson: currentLesson,
+                    page: "learn",
+                    user: req.session.user
+                })
+            }
+        )
+    })
+})
+app.get("/learnhtmlview/:id", (req, res) => {
+
+    lessonDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, lessons) => {
+
+        if (err) return res.send("Database error")
+
+        lessonDB.get(
+            "SELECT * FROM lessons WHERE id = ?",
+            [req.params.id],
+            (err, currentLesson) => {
+
+                if (err || !currentLesson) {
+                    return res.send("Lesson not found")
+                }
+
+                res.render("learnhtmlview", {
+                    lessons: lessons,
+                    lesson: currentLesson,
+                    page: "learn",          // ✅ เพิ่มอันนี้
+                    user: req.session.user  // (เผื่อ nav ใช้)
+                })
+            }
+        )
+    })
+})
+
 /* =========================
    POST ROUTES (เพิ่มใหม่)
 ========================= */
@@ -190,6 +291,146 @@ app.post('/update-role/:role', (req, res) => {
         }
     });
 });
+const cssDB = new sqlite3.Database('./addcss.db', (err)=>{
+    if(err){
+        console.log("CSS DB error:", err.message);
+    } else {
+        console.log("Connected to CSS lessons database");
+    }
+});
+const lessonDB = new sqlite3.Database('./addhtml.db', (err)=>{
+    if(err){
+        console.log("Lesson DB error:", err.message);
+    } else {
+        console.log("Connected to lessons database");
+    }
+});
+app.post("/add-lesson", (req, res) => {
+    const { title, content } = req.body
+
+    lessonDB.run(
+    `INSERT INTO lessons (title, content) VALUES (?, ?)`,
+    [title, content],
+    function(err) {
+
+        if (err) {
+            console.log(err.message)
+            return res.status(500).json({ success:false })
+        }
+
+        res.json({
+            success: true,
+            id: this.lastID
+        })
+    }
+    )
+})
+app.post("/add-css-lesson", (req, res) => {
+
+    const { title, content } = req.body
+
+    cssDB.run(
+        `INSERT INTO lessons (title, content) VALUES (?, ?)`,
+        [title, content],
+        function(err) {
+
+            if (err) {
+                console.log(err.message)
+                return res.status(500).json({ success:false })
+            }
+
+            res.json({
+                success: true,
+                id: this.lastID
+            })
+        }
+    )
+})
+app.delete("/delete-css-lesson/:id", (req, res) => {
+
+    cssDB.run("DELETE FROM lessons WHERE id = ?", [req.params.id], (err)=>{
+        if(err) return res.json({success:false})
+        res.json({success:true})
+    })
+})
+app.put("/update-css-lesson/:id", (req, res) => {
+
+    const { title, content } = req.body
+
+    cssDB.run(
+        "UPDATE lessons SET title = ?, content = ? WHERE id = ?",
+        [title, content, req.params.id],
+        function(err){
+
+            if(err) return res.json({ success:false })
+
+            res.json({ success:true })
+        }
+    )
+})
+app.delete("/delete-lesson/:id", (req, res) => {
+
+    lessonDB.run("DELETE FROM lessons WHERE id = ?", [req.params.id], (err)=>{
+        if(err) return res.json({success:false})
+        res.json({success:true})
+    })
+})
+app.get("/lessons-css", (req, res) => {
+
+    cssDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, rows) => {
+
+        if (err) return res.json([])
+
+        res.json(rows)
+    })
+})
+app.get("/lesson-css/:id", (req, res) => {
+
+    cssDB.get(
+        "SELECT * FROM lessons WHERE id = ?",
+        [req.params.id],
+        (err, row) => {
+            if (err || !row) return res.json({})
+            res.json(row)
+        }
+    )
+})
+app.get("/lessons", (req, res) => {
+
+    lessonDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, rows) => {
+
+        if (err) return res.json([])
+
+        res.json(rows)
+    })
+})
+app.get("/lesson/:id", (req, res) => {
+
+    lessonDB.get(
+        "SELECT * FROM lessons WHERE id = ?",
+        [req.params.id],
+        (err, row) => {
+            if (err || !row) return res.json({})
+            res.json(row)
+        }
+    )
+})
+app.put("/update-lesson/:id", (req, res) => {
+
+    const { title, content } = req.body
+
+    lessonDB.run(
+        "UPDATE lessons SET title = ?, content = ? WHERE id = ?",
+        [title, content, req.params.id],
+        function(err){
+
+            if(err) return res.json({ success:false })
+
+            res.json({ success:true })
+        }
+    )
+})
+
 /* =========================
    START SERVER
 ========================= */
