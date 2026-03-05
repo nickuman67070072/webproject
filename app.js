@@ -20,8 +20,8 @@ const db = new sqlite3.Database('./users.db', (err) => {
 /* =========================
    MIDDLEWARE
 ========================= */
-app.use(express.json())
-app.use(express.urlencoded({ extended: true }))
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(session({
     secret: 'your-secret-key-for-your-store', 
     resave: false,
@@ -263,7 +263,45 @@ app.post('/forgot', (req, res) => {
         });
     });
 });
+/* =========================
+   ROUTES สำหรับ PROFILE
+========================= */
 
+// หน้า Profile: ดึงข้อมูลผู้ใช้จาก DB มาแสดง
+app.get('/profile', (req, res) => {
+    if (!req.session.user) return res.redirect('/login');
+
+    const sql = `SELECT * FROM users WHERE username = ?`;
+    db.get(sql, [req.session.user.username], (err, row) => {
+        // ถ้าหาไม่เจอ หรือ Error ให้ส่ง Object เปล่าไปก่อนเพื่อไม่ให้หน้าเว็บพัง
+        if (err || !row) {
+            return res.render('profile', { userData: {} }); 
+        }
+        const allCourses = [
+            { id: 'html', name: 'พื้นฐานการเขียน HTML', progress: row.html_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/732/732212.png' },
+            { id: 'css', name: 'พื้นฐานการเขียน CSS', progress: row.css_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/732/732190.png' },
+            { id: 'js', name: 'JavaScript สำหรับเริ่มต้น', progress: row.java_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' },
+            { id: 'java', name: 'JavaScript สำหรับเริ่มต้น', progress: row.c_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' },
+            { id: 'c', name: 'JavaScript สำหรับเริ่มต้น', progress: row.python_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' }
+        ];
+        // ส่ง row (ที่มี html_progress, css_progress) ไปที่ EJS
+        res.render('profile', { userData: row ,courses: allCourses, page: 'profile'});
+    });
+});
+
+// API สำหรับ Auto Save (เรียกใช้ผ่าน Fetch ในหน้าบ้าน)
+app.post('/update-profile', (req, res) => {
+    if (!req.session.user) return res.json({ success: false });
+
+    const { firstname, lastname, profile_img } = req.body;
+    const username = req.session.user.username;
+
+    const sql = `UPDATE users SET firstname = ?, lastname = ?, profile_img = ? WHERE username = ?`;
+    db.run(sql, [firstname, lastname, profile_img, username], function(err) {
+        if (err) return res.json({ success: false });
+        res.json({ success: true });
+    });
+});
 /* ===== UPDATE ROLE ===== */
 app.post('/update-role/:role', (req, res) => {
     if (!req.session.user) {
