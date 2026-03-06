@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add CSS</title>
+    <title>Add HTML</title>
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/add.css">
 </head>
@@ -30,8 +30,13 @@
                      placeholder="ชื่อบทเรียน..." 
                      required 
                      style="width:100%; padding:8px; margin-top:10px;">
-              
+                <label style="display:block;margin-top:10px;">
+                    <input type="checkbox" id="premiumLesson">
+                    Premium Lesson
+                </label>
               <button type="button" onclick="addText()">+ เพิ่มข้อความ</button>
+              <br>
+              <button type="button" onclick="addQuiz()">+ เพิ่มแบบฝึกหัด</button>
           </div>
           
           <div class="modal-body">
@@ -51,7 +56,7 @@
 <script>
 window.onload = function(){
 
-    fetch("/lessons-css")
+    fetch("/csslessons")
     .then(res => res.json())
     .then(data => {
 
@@ -104,7 +109,7 @@ window.createBlock = function(contentHTML, isEditable = false){
     toolbar.className = "block-toolbar";
 
     toolbar.innerHTML = `
-        <button type="button"" onclick="setAlign(this,'left')">⬅</button>
+        <button type="button" onclick="setAlign(this,'left')">⬅</button>
         <button type="button" onclick="setAlign(this,'center')">⬜</button>
         <button type="button"  onclick="setAlign(this,'right')">➡</button>
         <button type="button" onclick="deleteBlock(this)">🗑</button>
@@ -203,7 +208,7 @@ editor.addEventListener("drop", function(e){
 
 /* ===== Save ===== */
 window.saveContent = function() {
-
+    const premium = document.getElementById("premiumLesson").checked ? 1 : 0
     const title = document.querySelector('input[name="title"]').value
     const editId = document.getElementById("saveForm").dataset.editId
 
@@ -215,19 +220,47 @@ window.saveContent = function() {
     const blocks = document.querySelectorAll(".block")
 
     let contentArray = []
+    let quizArray = []
 
     blocks.forEach(block => {
 
-        const content = block.querySelector(".block-content").innerHTML
-
+        const quizBlock = block.querySelector(".quiz-block")
         let align = "left"
         if(block.classList.contains("align-center")) align = "center"
         if(block.classList.contains("align-right")) align = "right"
 
-        contentArray.push({
-            content: content,
-            align: align
-        })
+        if(quizBlock){
+
+            const question = quizBlock.querySelector(".quiz-question").value
+
+            const options = []
+            quizBlock.querySelectorAll(".quiz-option").forEach(opt=>{
+                options.push(opt.value)
+            })
+
+            const correct = quizBlock.querySelector(".quiz-correct").value
+
+            const imageElement = quizBlock.querySelector(".quiz-image-preview img")
+            const image = imageElement ? imageElement.src : null
+            const previewImg = quizBlock.querySelector(".quiz-image-preview img")
+
+            quizArray.push({
+                id: quizBlock.dataset.id || null,
+                question,
+                options,
+                correct,
+                image
+            })
+
+        } else {
+
+            const content = block.querySelector(".block-content").innerHTML
+
+            contentArray.push({
+                content: content,
+                align: align
+            })
+        }
     })
 
     const url = editId ? "/update-css-lesson/" + editId : "/add-css-lesson"
@@ -238,7 +271,9 @@ window.saveContent = function() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             title,
-            content: JSON.stringify(contentArray)
+            content: JSON.stringify(contentArray),
+            quizzes: quizArray,
+            premium
         })
     })
     .then(res => res.json())
@@ -265,7 +300,7 @@ function addLessonCard(id, title){
     card.className = "lesson-card"
     card.style.animationDelay = ((index - 1) * 0.08) + "s"
     card.innerHTML = `
-        <span>${index}. ${title}</span>
+        <span>${id}. ${title}</span>
         <button class="delete-btn">❌</button>
     `
 
@@ -300,28 +335,29 @@ function deleteLesson(id){
 }
 function editLesson(id){
 
-    fetch("/lesson-css/" + id)
+    fetch("/csslesson/" + id)
     .then(res => res.json())
     .then(data => {
 
         openModal()
 
-        document.querySelector('input[name="title"]').value = data.title
+        document.querySelector('input[name="title"]').value = data.row.title
+        document.getElementById("premiumLesson").checked = data.row.premium == 1
 
-        const editor = document.getElementById("editor")
         editor.innerHTML = ""
 
-        let blocks
+        let blocks = []
 
         try {
-            blocks = JSON.parse(data.content)
+            blocks = JSON.parse(data.row.content)
         } catch {
-            // ถ้าเป็น HTML เก่า
-            editor.innerHTML = data.content
+            // รองรับ content แบบ HTML เก่า
+            editor.innerHTML = data.row.content
             document.getElementById("saveForm").dataset.editId = id
             return
         }
 
+        // โหลด block เนื้อหา
         blocks.forEach(item => {
 
             let block = createBlock(item.content, true)
@@ -332,7 +368,134 @@ function editLesson(id){
             editor.appendChild(block)
         })
 
+        // โหลด quiz
+        if(data.quizzes){
+
+            data.quizzes.forEach(q => {
+
+                let options = []
+
+                try{
+                    options = JSON.parse(q.options)
+                }catch{
+                    options = ["","","",""]
+                }
+
+                const quizHTML = `
+                <div class="quiz-block" data-id="${q.id}">
+
+                    <input type="text" class="quiz-question" value="${q.question}" />
+                    <br>
+
+                    <label>รูปคำถาม:</label>
+                    <input type="file" class="quiz-image-input" accept="image/*" />
+
+                    <div class="quiz-image-preview">
+                        ${q.image ? `<img src="${q.image}" class="quiz-image" style="max-width:10%;">` : ""}
+                    </div>
+
+                    <hr>
+
+                    ${options.map(opt => `
+                        <input type="text" class="quiz-option" value="${opt}" />
+                    `).join("")}
+
+                    <br>
+
+                    <label>ตัวเลือกที่ถูกต้อง:</label>
+                    <select class="quiz-correct">
+                        <option value="0" ${q.correct_answer==0?"selected":""}>ข้อ 1</option>
+                        <option value="1" ${q.correct_answer==1?"selected":""}>ข้อ 2</option>
+                        <option value="2" ${q.correct_answer==2?"selected":""}>ข้อ 3</option>
+                        <option value="3" ${q.correct_answer==3?"selected":""}>ข้อ 4</option>
+                    </select>
+
+                </div>
+                `
+
+                let block = createBlock(quizHTML, false)
+                editor.appendChild(block)
+                const input = block.querySelector(".quiz-image-input")
+            const preview = block.querySelector(".quiz-image-preview")
+
+            input.addEventListener("change", function(){
+
+                const file = this.files[0]
+                if(!file) return
+
+                const reader = new FileReader()
+
+                reader.onload = function(e){
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" 
+                            class="quiz-image"
+                            style="max-width:10%; margin-top:10px;">
+                    `
+                }
+
+                reader.readAsDataURL(file)
+            })
+            })
+        }
+
         document.getElementById("saveForm").dataset.editId = id
+
+    })
+}
+window.addQuiz = function(){
+
+    const quizHTML = `
+        <div class="quiz-block">
+
+            <input type="text" class="quiz-question" placeholder="คำถาม..." />
+            <br>
+
+            <label>รูปคำถาม:</label>
+            <input type="file" class="quiz-image-input" accept="image/*" />
+
+            <div class="quiz-image-preview"></div>
+
+            <hr>
+
+            <input type="text" class="quiz-option" placeholder="ตัวเลือก 1" />
+            <input type="text" class="quiz-option" placeholder="ตัวเลือก 2" />
+            <input type="text" class="quiz-option" placeholder="ตัวเลือก 3" />
+            <input type="text" class="quiz-option" placeholder="ตัวเลือก 4" />
+
+            <br>
+
+            <label>ตัวเลือกที่ถูกต้อง:</label>
+            <select class="quiz-correct">
+                <option value="0">ข้อ 1</option>
+                <option value="1">ข้อ 2</option>
+                <option value="2">ข้อ 3</option>
+                <option value="3">ข้อ 4</option>
+            </select>
+
+        </div>`
+
+    let block = createBlock(quizHTML, false)
+    editor.appendChild(block)
+
+    const input = block.querySelector(".quiz-image-input")
+    const preview = block.querySelector(".quiz-image-preview")
+
+    input.addEventListener("change", function(){
+
+        const file = this.files[0]
+        if(!file) return
+
+        const reader = new FileReader()
+
+        reader.onload = function(e){
+            preview.innerHTML = `
+                <img src="${e.target.result}" 
+                     class="quiz-image"
+                     style="max-width:10%; margin-top:10px;">
+            `
+        }
+
+        reader.readAsDataURL(file)
     })
 }
 </script>

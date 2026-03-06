@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Quiz</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/learn.css">
+    <link rel="stylesheet" href="/quiz.css">
+</head>
+<body>
+
+<%- include("nav") %>
+
+    <div class="quizintro">
+        
+        <h3>ทำแบบทดสอบ</h3>
+        <img src="/resource/python.png" class="imgquiz">
+        <p>ก่อนเริ่มทำแบบทดสอบ แบบทดสอบนี้ถูกออกแบบมาเพื่อประเมินความเข้าใจของคุณในบทเรียน กรุณาอ่านคำถามอย่างละเอียด และเลือกคำตอบที่ถูกต้องที่สุด</p>
+        <ul>
+            <li>แบบทดสอบมีทั้งหมด <%= quizzes.length %> ข้อ ต้องได้ 70% เพื่อผ่าน</li>
+            <li>แต่ละข้อมีคำตอบเพียง 1 คำตอบที่ถูกต้อง</li>
+            <li>เมื่อกดส่งคำตอบแล้ว ระบบจะสรุปคะแนนทันที</li>
+        </ul>
+        <p>แนะนำให้ทบทวนเนื้อหาก่อนเริ่มทำแบบทดสอบ เพื่อให้ได้คะแนนดีที่สุด</p>
+        <a href="/quiz/<%= lessonId %>" class="btn">เริ่มทำแบบทดสอบ</a>
+    </div>
+</body>
+</html>

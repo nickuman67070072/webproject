@@ -59,10 +59,20 @@ app.get('/register', (req, res) => {
 });
 
 app.get('/learn', (req, res) => {
+
+    if (!req.session.user) {
+        return res.redirect('/login');
+    }
+
+    if (req.session.user.role === "admin") {
+        return res.redirect('/learnadmin');
+    }
+
+    // ถ้าเป็น user ปกติ
     res.render('learn', { page: 'learn' });
 });
 
-app.get('/learnadmin', (req, res) => {
+app.get('/learnadmin', requireAdmin, (req, res) => {
     res.render('learnadmin', { page: 'learnadmin' });
 });
 
@@ -74,31 +84,21 @@ app.get('/premium-reg', (req, res) => {
     res.render('premium-reg', { page: 'premium-reg' });
 });
 
-app.get('/addhtml', (req, res) => {
+app.get('/addhtml', requireAdmin, (req, res) => {
     res.render('addhtml', { page: 'addhtml' });
 });
-app.get('/addcss', (req, res) => {
+app.get('/addcss', requireAdmin, (req, res) => {
     res.render('addcss', { page: 'addcss' });
 });
-app.get("/learncss", (req, res) => {
-    cssDB.all(
-        "SELECT * FROM lessons ORDER BY id ASC",
-        [],
-        (err, rows) => {
-
-            if (err) {
-                console.log(err)
-                return res.send("Database Error")
-            }
-
-            res.render("learncss", {
-                lessons: rows,
-                page: "learn",
-                user: req.session.user
-            })
-        }
-    )
-})
+app.get('/addjava', requireAdmin, (req, res) => {
+    res.render('addjava', { page: 'addjava' });
+});
+app.get('/addpython', requireAdmin, (req, res) => {
+    res.render('addpython', { page: 'addpython' });
+});
+app.get('/addc', requireAdmin, (req, res) => {
+    res.render('addc', { page: 'addc' });
+});
 app.get("/learnhtml", (req, res) => {
 
     lessonDB.all(
@@ -120,30 +120,89 @@ app.get("/learnhtml", (req, res) => {
     )
 
 })
-app.get("/learncssview/:id", (req, res) => {
+app.get("/learncss", (req, res) => {
 
-    cssDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, lessons) => {
+    cssDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err, rows) => {
 
-        if (err) return res.send("Database error")
-
-        cssDB.get(
-            "SELECT * FROM lessons WHERE id = ?",
-            [req.params.id],
-            (err, currentLesson) => {
-
-                if (err || !currentLesson) {
-                    return res.send("Lesson not found")
-                }
-
-                res.render("learncssview", {
-                    lessons: lessons,
-                    lesson: currentLesson,
-                    page: "learn",
-                    user: req.session.user
-                })
+            if (err) {
+                console.log(err)
+                return res.send("Database Error")
             }
-        )
-    })
+
+            res.render("learncss", {
+                lessons: rows,
+                page: "learn",
+                user: req.session.user
+            })
+        }
+    )
+
+})
+app.get("/learnc", (req, res) => {
+
+    cDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err, rows) => {
+
+            if (err) {
+                console.log(err)
+                return res.send("Database Error")
+            }
+
+            res.render("learnc", {
+                lessons: rows,
+                page: "learn",
+                user: req.session.user
+            })
+        }
+    )
+
+})
+app.get("/learnjava", (req, res) => {
+
+    javaDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err, rows) => {
+
+            if (err) {
+                console.log(err)
+                return res.send("Database Error")
+            }
+
+            res.render("learnjava", {
+                lessons: rows,
+                page: "learn",
+                user: req.session.user
+            })
+        }
+    )
+
+})
+app.get("/learnpython", (req, res) => {
+
+    pythonDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err, rows) => {
+
+            if (err) {
+                console.log(err)
+                return res.send("Database Error")
+            }
+
+            res.render("learnpython", {
+                lessons: rows,
+                page: "learn",
+                user: req.session.user
+            })
+        }
+    )
+
 })
 app.get("/learnhtmlview/:id", (req, res) => {
 
@@ -160,11 +219,158 @@ app.get("/learnhtmlview/:id", (req, res) => {
                     return res.send("Lesson not found")
                 }
 
+                // ⭐ เช็ค premium ตรงนี้
+                if (currentLesson.premium == 1) {
+
+                    if (!req.session.user || 
+                       (req.session.user.role !== "premium" && req.session.user.role !== "admin")) {
+                        return res.send("บทเรียนนี้สำหรับ Premium เท่านั้น")
+                    }
+
+                }
+
+                // ⭐ render เหมือนเดิม
                 res.render("learnhtmlview", {
                     lessons: lessons,
                     lesson: currentLesson,
-                    page: "learn",          // ✅ เพิ่มอันนี้
-                    user: req.session.user  // (เผื่อ nav ใช้)
+                    page: "learn",
+                    user: req.session.user
+                })
+            }
+        )
+    })
+})
+app.get("/learncssview/:id", (req, res) => {
+
+    cssDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, lessons) => {
+
+        if (err) return res.send("Database error")
+
+        cssDB.get(
+            "SELECT * FROM lessons WHERE id = ?",
+            [req.params.id],
+            (err, currentLesson) => {
+
+                if (err || !currentLesson) {
+                    return res.send("Lesson not found")
+                }
+
+                if (currentLesson.premium == 1) {
+
+                    if (!req.session.user || 
+                       (req.session.user.role !== "premium" && req.session.user.role !== "admin")) {
+                        return res.send("บทเรียนนี้สำหรับ Premium เท่านั้น")
+                    }
+
+                }
+
+                res.render("learncssview", {
+                    lessons: lessons,
+                    lesson: currentLesson,
+                    page: "learn",
+                    user: req.session.user
+                })
+            }
+        )
+    })
+})
+app.get("/learncview/:id", (req, res) => {
+
+    cDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, lessons) => {
+
+        if (err) return res.send("Database error")
+
+        cDB.get(
+            "SELECT * FROM lessons WHERE id = ?",
+            [req.params.id],
+            (err, currentLesson) => {
+
+                if (err || !currentLesson) {
+                    return res.send("Lesson not found")
+                }
+
+                if (currentLesson.premium == 1) {
+
+                    if (!req.session.user || 
+                       (req.session.user.role !== "premium" && req.session.user.role !== "admin")) {
+                        return res.send("บทเรียนนี้สำหรับ Premium เท่านั้น")
+                    }
+
+                }
+
+                res.render("learncview", {
+                    lessons: lessons,
+                    lesson: currentLesson,
+                    page: "learn",
+                    user: req.session.user
+                })
+            }
+        )
+    })
+})
+app.get("/learnjavaview/:id", (req, res) => {
+
+    javaDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, lessons) => {
+
+        if (err) return res.send("Database error")
+
+        javaDB.get(
+            "SELECT * FROM lessons WHERE id = ?",
+            [req.params.id],
+            (err, currentLesson) => {
+
+                if (err || !currentLesson) {
+                    return res.send("Lesson not found")
+                }
+
+                if (currentLesson.premium == 1) {
+
+                    if (!req.session.user || 
+                       (req.session.user.role !== "premium" && req.session.user.role !== "admin")) {
+                        return res.send("บทเรียนนี้สำหรับ Premium เท่านั้น")
+                    }
+
+                }
+
+                res.render("learnjavaview", {
+                    lessons: lessons,
+                    lesson: currentLesson,
+                    page: "learn",
+                    user: req.session.user
+                })
+            }
+        )
+    })
+})
+app.get("/learnpythonview/:id", (req, res) => {
+
+    pythonDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, lessons) => {
+
+        if (err) return res.send("Database error")
+
+        pythonDB.get(
+            "SELECT * FROM lessons WHERE id = ?",
+            [req.params.id],
+            (err, currentLesson) => {
+
+                if (err || !currentLesson) {
+                    return res.send("Lesson not found")
+                }
+
+                if (currentLesson.premium == 1) {
+
+                    if (!req.session.user || 
+                       (req.session.user.role !== "premium" && req.session.user.role !== "admin")) {
+                        return res.send("บทเรียนนี้สำหรับ Premium เท่านั้น")
+                    }
+
+                }
+
+                res.render("learnpythonview", {
+                    lessons: lessons,
+                    lesson: currentLesson,
+                    page: "learn",
+                    user: req.session.user
                 })
             }
         )
@@ -301,7 +507,18 @@ app.post('/forgot', (req, res) => {
 /* =========================
    ROUTES สำหรับ PROFILE
 ========================= */
+function requireAdmin(req, res, next) {
 
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    if (req.session.user.role !== "admin") {
+        return res.redirect("/learn");
+    }
+
+    next();
+}
 // หน้า Profile: ดึงข้อมูลผู้ใช้จาก DB มาแสดง
 app.get('/profile', (req, res) => {
     if (!req.session.user) return res.redirect('/login');
@@ -318,7 +535,7 @@ app.get('/profile', (req, res) => {
             { id: 'js', name: 'JavaScript สำหรับเริ่มต้น', progress: row.java_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' },
             { id: 'java', name: 'JavaScript สำหรับเริ่มต้น', progress: row.c_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' },
             { id: 'c', name: 'JavaScript สำหรับเริ่มต้น', progress: row.python_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' }
-        ];
+        ]
         // ส่ง row (ที่มี html_progress, css_progress) ไปที่ EJS
         res.render('profile', { userData: row ,courses: allCourses, page: 'profile'});
     });
@@ -371,6 +588,27 @@ const cssDB = new sqlite3.Database('./addcss.db', (err)=>{
         console.log("Connected to CSS lessons database");
     }
 });
+const javaDB = new sqlite3.Database('./addjava.db', (err)=>{
+    if(err){
+        console.log("Java DB error:", err.message);
+    } else {
+        console.log("Connected to Java lessons database");
+    }
+});
+const cDB = new sqlite3.Database('./addc.db', (err)=>{
+    if(err){
+        console.log("C DB error:", err.message);
+    } else {
+        console.log("Connected to C lessons database");
+    }
+});
+const pythonDB = new sqlite3.Database('./addpython.db', (err)=>{
+    if(err){
+        console.log("Python DB error:", err.message);
+    } else {
+        console.log("Connected to Python lessons database");
+    }
+});
 const lessonDB = new sqlite3.Database('./addhtml.db', (err)=>{
     if(err){
         console.log("Lesson DB error:", err.message);
@@ -379,11 +617,12 @@ const lessonDB = new sqlite3.Database('./addhtml.db', (err)=>{
     }
 });
 app.post("/add-lesson", (req, res) => {
-    const { title, content, quizzes } = req.body
+
+    const { title, content, quizzes, premium } = req.body
 
     lessonDB.run(
-    `INSERT INTO lessons (title, content) VALUES (?, ?)`,
-    [title, content],
+    `INSERT INTO lessons (title, content, premium) VALUES (?, ?, ?)`,
+    [title, content, premium ? 1 : 0],
     function(err) {
 
         if (err) {
@@ -399,7 +638,8 @@ app.post("/add-lesson", (req, res) => {
 
                 lessonDB.run(
                     `INSERT INTO quizzes 
-                    (lesson_id, question, image, options, correct_answer) VALUES (?, ?, ?, ?, ?)`,
+                    (lesson_id, question, image, options, correct_answer) 
+                    VALUES (?, ?, ?, ?, ?)`,
                     [
                         lessonId,
                         q.question,
@@ -422,51 +662,180 @@ app.post("/add-lesson", (req, res) => {
             success: true,
             id: lessonId
         })
-    }
-    )
-})
-app.post("/add-css-lesson", (req, res) => {
-
-    const { title, content } = req.body
-
-    cssDB.run(
-        `INSERT INTO lessons (title, content) VALUES (?, ?)`,
-        [title, content],
-        function(err) {
-
-            if (err) {
-                console.log(err.message)
-                return res.status(500).json({ success:false })
-            }
-
-            res.json({
-                success: true,
-                id: this.lastID
-            })
-        }
-    )
-})
-app.delete("/delete-css-lesson/:id", (req, res) => {
-
-    cssDB.run("DELETE FROM lessons WHERE id = ?", [req.params.id], (err)=>{
-        if(err) return res.json({success:false})
-        res.json({success:true})
     })
 })
-app.put("/update-css-lesson/:id", (req, res) => {
 
-    const { title, content } = req.body
+app.post("/add-css-lesson", (req, res) => {
+
+    const { title, content, quizzes, premium } = req.body
 
     cssDB.run(
-        "UPDATE lessons SET title = ?, content = ? WHERE id = ?",
-        [title, content, req.params.id],
-        function(err){
+    `INSERT INTO lessons (title, content, premium) VALUES (?, ?, ?)`,
+    [title, content, premium ? 1 : 0],
+    function(err) {
 
-            if(err) return res.json({ success:false })
-
-            res.json({ success:true })
+        if (err) {
+            console.log(err.message)
+            return res.status(500).json({ success:false })
         }
-    )
+
+        const lessonId = this.lastID
+
+        if (quizzes && quizzes.length > 0) {
+
+            quizzes.forEach(q => {
+
+                cssDB.run(
+                    `INSERT INTO quizzes 
+                    (lesson_id, question, image, options, correct_answer) 
+                    VALUES (?, ?, ?, ?, ?)`,
+                    [
+                        lessonId,
+                        q.question,
+                        q.image || null,
+                        JSON.stringify(q.options),
+                        q.correct
+                    ]
+                )
+
+            })
+
+        }
+
+        res.json({
+            success: true,
+            id: lessonId
+        })
+    })
+})
+app.post("/add-c-lesson", (req, res) => {
+
+    const { title, content, quizzes, premium } = req.body
+
+    cDB.run(
+    `INSERT INTO lessons (title, content, premium) VALUES (?, ?, ?)`,
+    [title, content, premium ? 1 : 0],
+    function(err) {
+
+        if (err) {
+            console.log(err.message)
+            return res.status(500).json({ success:false })
+        }
+
+        const lessonId = this.lastID
+
+        if (quizzes && quizzes.length > 0) {
+
+            quizzes.forEach(q => {
+
+                cDB.run(
+                    `INSERT INTO quizzes 
+                    (lesson_id, question, image, options, correct_answer) 
+                    VALUES (?, ?, ?, ?, ?)`,
+                    [
+                        lessonId,
+                        q.question,
+                        q.image || null,
+                        JSON.stringify(q.options),
+                        q.correct
+                    ]
+                )
+
+            })
+
+        }
+
+        res.json({
+            success: true,
+            id: lessonId
+        })
+    })
+})
+app.post("/add-java-lesson", (req, res) => {
+
+    const { title, content, quizzes, premium } = req.body
+
+    javaDB.run(
+    `INSERT INTO lessons (title, content, premium) VALUES (?, ?, ?)`,
+    [title, content, premium ? 1 : 0],
+    function(err) {
+
+        if (err) {
+            console.log(err.message)
+            return res.status(500).json({ success:false })
+        }
+
+        const lessonId = this.lastID
+
+        if (quizzes && quizzes.length > 0) {
+
+            quizzes.forEach(q => {
+
+                javaDB.run(
+                    `INSERT INTO quizzes 
+                    (lesson_id, question, image, options, correct_answer) 
+                    VALUES (?, ?, ?, ?, ?)`,
+                    [
+                        lessonId,
+                        q.question,
+                        q.image || null,
+                        JSON.stringify(q.options),
+                        q.correct
+                    ]
+                )
+
+            })
+
+        }
+
+        res.json({
+            success: true,
+            id: lessonId
+        })
+    })
+})
+app.post("/add-python-lesson", (req, res) => {
+
+    const { title, content, quizzes, premium } = req.body
+
+    pythonDB.run(
+    `INSERT INTO lessons (title, content, premium) VALUES (?, ?, ?)`,
+    [title, content, premium ? 1 : 0],
+    function(err) {
+
+        if (err) {
+            console.log(err.message)
+            return res.status(500).json({ success:false })
+        }
+
+        const lessonId = this.lastID
+
+        if (quizzes && quizzes.length > 0) {
+
+            quizzes.forEach(q => {
+
+                pythonDB.run(
+                    `INSERT INTO quizzes 
+                    (lesson_id, question, image, options, correct_answer) 
+                    VALUES (?, ?, ?, ?, ?)`,
+                    [
+                        lessonId,
+                        q.question,
+                        q.image || null,
+                        JSON.stringify(q.options),
+                        q.correct
+                    ]
+                )
+
+            })
+
+        }
+
+        res.json({
+            success: true,
+            id: lessonId
+        })
+    })
 })
 app.delete("/delete-lesson/:id", (req, res) => {
 
@@ -511,25 +880,177 @@ app.delete("/delete-lesson/:id", (req, res) => {
 
     })
 })
-app.get("/lessons-css", (req, res) => {
+app.delete("/delete-css-lesson/:id", (req, res) => {
 
-    cssDB.all("SELECT * FROM lessons ORDER BY id ASC", [], (err, rows) => {
+    const id = parseInt(req.params.id)
 
-        if (err) return res.json([])
+    cssDB.serialize(() => {
 
-        res.json(rows)
+        cssDB.run(
+            "DELETE FROM quizzes WHERE lesson_id = ?",[id],
+            function(err){
+                if(err){
+                    console.log(err)
+                    return res.json({success:false})
+                }
+
+                cssDB.run(
+                    "DELETE FROM lessons WHERE id = ?",
+                    [id],
+                    function(err){
+
+                        if(err){
+                            console.log(err)
+                            return res.json({success:false})
+                        }
+
+                        cssDB.run(
+                            "UPDATE lessons SET id = id - 1 WHERE id > ?",[id]
+                        )
+
+                        cssDB.run(
+                            "UPDATE quizzes SET lesson_id = lesson_id - 1 WHERE lesson_id > ?",[id]
+                        )
+
+                        cssDB.run("DELETE FROM sqlite_sequence WHERE name='lessons'")
+                        cssDB.run("DELETE FROM sqlite_sequence WHERE name='quizzes'")
+
+                        res.json({ success:true })
+                    }
+                )
+            }
+        )
+
     })
 })
-app.get("/lesson-css/:id", (req, res) => {
+app.delete("/delete-c-lesson/:id", (req, res) => {
 
-    cssDB.get(
-        "SELECT * FROM lessons WHERE id = ?",
-        [req.params.id],
-        (err, row) => {
-            if (err || !row) return res.json({})
-            res.json(row)
-        }
-    )
+    const id = parseInt(req.params.id)
+
+    cDB.serialize(() => {
+
+        cDB.run(
+            "DELETE FROM quizzes WHERE lesson_id = ?",[id],
+            function(err){
+                if(err){
+                    console.log(err)
+                    return res.json({success:false})
+                }
+
+                cDB.run(
+                    "DELETE FROM lessons WHERE id = ?",
+                    [id],
+                    function(err){
+
+                        if(err){
+                            console.log(err)
+                            return res.json({success:false})
+                        }
+
+                        cDB.run(
+                            "UPDATE lessons SET id = id - 1 WHERE id > ?",[id]
+                        )
+
+                        cDB.run(
+                            "UPDATE quizzes SET lesson_id = lesson_id - 1 WHERE lesson_id > ?",[id]
+                        )
+
+                        cDB.run("DELETE FROM sqlite_sequence WHERE name='lessons'")
+                        cDB.run("DELETE FROM sqlite_sequence WHERE name='quizzes'")
+
+                        res.json({ success:true })
+                    }
+                )
+            }
+        )
+
+    })
+})
+app.delete("/delete-java-lesson/:id", (req, res) => {
+
+    const id = parseInt(req.params.id)
+
+    javaDB.serialize(() => {
+
+        javaDB.run(
+            "DELETE FROM quizzes WHERE lesson_id = ?",[id],
+            function(err){
+                if(err){
+                    console.log(err)
+                    return res.json({success:false})
+                }
+
+                javaDB.run(
+                    "DELETE FROM lessons WHERE id = ?",
+                    [id],
+                    function(err){
+
+                        if(err){
+                            console.log(err)
+                            return res.json({success:false})
+                        }
+
+                        javaDB.run(
+                            "UPDATE lessons SET id = id - 1 WHERE id > ?",[id]
+                        )
+
+                        javaDB.run(
+                            "UPDATE quizzes SET lesson_id = lesson_id - 1 WHERE lesson_id > ?",[id]
+                        )
+
+                        javaDB.run("DELETE FROM sqlite_sequence WHERE name='lessons'")
+                        javaDB.run("DELETE FROM sqlite_sequence WHERE name='quizzes'")
+
+                        res.json({ success:true })
+                    }
+                )
+            }
+        )
+
+    })
+})
+app.delete("/delete-python-lesson/:id", (req, res) => {
+
+    const id = parseInt(req.params.id)
+
+    pythonDB.serialize(() => {
+
+        pythonDB.run(
+            "DELETE FROM quizzes WHERE lesson_id = ?",[id],
+            function(err){
+                if(err){
+                    console.log(err)
+                    return res.json({success:false})
+                }
+
+                pythonDB.run(
+                    "DELETE FROM lessons WHERE id = ?",
+                    [id],
+                    function(err){
+
+                        if(err){
+                            console.log(err)
+                            return res.json({success:false})
+                        }
+
+                        pythonDB.run(
+                            "UPDATE lessons SET id = id - 1 WHERE id > ?",[id]
+                        )
+
+                        pythonDB.run(
+                            "UPDATE quizzes SET lesson_id = lesson_id - 1 WHERE lesson_id > ?",[id]
+                        )
+
+                        pythonDB.run("DELETE FROM sqlite_sequence WHERE name='lessons'")
+                        pythonDB.run("DELETE FROM sqlite_sequence WHERE name='quizzes'")
+
+                        res.json({ success:true })
+                    }
+                )
+            }
+        )
+
+    })
 })
 app.get("/lessons", (req, res) => {
 
@@ -540,46 +1061,226 @@ app.get("/lessons", (req, res) => {
         res.json(rows)
     })
 })
+app.get("/clessons",(req,res)=>{
+
+    cDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err,rows)=>{
+            res.json(rows)
+        }
+    )
+
+})
+app.get("/javalessons",(req,res)=>{
+
+    javaDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err,rows)=>{
+            res.json(rows)
+        }
+    )
+
+})
+app.get("/pythonlessons",(req,res)=>{
+
+    pythonDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err,rows)=>{
+            res.json(rows)
+        }
+    )
+
+})
+app.get("/csslessons",(req,res)=>{
+
+    cssDB.all(
+        "SELECT * FROM lessons ORDER BY id ASC",
+        [],
+        (err,rows)=>{
+            res.json(rows)
+        }
+    )
+
+})
 app.get("/lesson/:id", (req, res) => {
+
+    const id = req.params.id
 
     lessonDB.get(
         "SELECT * FROM lessons WHERE id = ?",
-        [req.params.id],
+        [id],
         (err, row) => {
-            if (err || !row) return res.json({})
+
+            if (err || !row) {
+                return res.json({})
+            }
+
             lessonDB.all(
                 "SELECT * FROM quizzes WHERE lesson_id = ?",
-                [req.params.id],
+                [id],
                 (err, quizzes) => {
 
                     if (err) quizzes = []
 
                     res.json({
-                        row,
+                        row: row,
                         quizzes: quizzes
                     })
+
                 }
             )
+
+        }
+    )
+})
+app.get("/csslesson/:id", (req, res) => {
+
+    const id = req.params.id
+
+    cssDB.get(
+        "SELECT * FROM lessons WHERE id = ?",
+        [id],
+        (err, row) => {
+
+            if (err || !row) {
+                return res.json({})
+            }
+
+            cssDB.all(
+                "SELECT * FROM quizzes WHERE lesson_id = ?",
+                [id],
+                (err, quizzes) => {
+
+                    if (err) quizzes = []
+
+                    res.json({
+                        row: row,
+                        quizzes: quizzes
+                    })
+
+                }
+            )
+
+        }
+    )
+})
+app.get("/clesson/:id", (req, res) => {
+
+    const id = req.params.id
+
+    cDB.get(
+        "SELECT * FROM lessons WHERE id = ?",
+        [id],
+        (err, row) => {
+
+            if (err || !row) {
+                return res.json({})
+            }
+
+            cDB.all(
+                "SELECT * FROM quizzes WHERE lesson_id = ?",
+                [id],
+                (err, quizzes) => {
+
+                    if (err) quizzes = []
+
+                    res.json({
+                        row: row,
+                        quizzes: quizzes
+                    })
+
+                }
+            )
+
+        }
+    )
+})
+app.get("/javalesson/:id", (req, res) => {
+
+    const id = req.params.id
+
+    javaDB.get(
+        "SELECT * FROM lessons WHERE id = ?",
+        [id],
+        (err, row) => {
+
+            if (err || !row) {
+                return res.json({})
+            }
+
+            javaDB.all(
+                "SELECT * FROM quizzes WHERE lesson_id = ?",
+                [id],
+                (err, quizzes) => {
+
+                    if (err) quizzes = []
+
+                    res.json({
+                        row: row,
+                        quizzes: quizzes
+                    })
+
+                }
+            )
+
+        }
+    )
+})
+app.get("/pythonlesson/:id", (req, res) => {
+
+    const id = req.params.id
+
+    pythonDB.get(
+        "SELECT * FROM lessons WHERE id = ?",
+        [id],
+        (err, row) => {
+
+            if (err || !row) {
+                return res.json({})
+            }
+
+            pythonDB.all(
+                "SELECT * FROM quizzes WHERE lesson_id = ?",
+                [id],
+                (err, quizzes) => {
+
+                    if (err) quizzes = []
+
+                    res.json({
+                        row: row,
+                        quizzes: quizzes
+                    })
+
+                }
+            )
+
         }
     )
 })
 app.put("/update-lesson/:id", (req, res) => {
 
-    const { title, content, quizzes } = req.body
+    const { title, content, quizzes, premium } = req.body
 
     lessonDB.run(
-        "UPDATE lessons SET title = ?, content = ? WHERE id = ?",
-        [title, content, req.params.id],
+        "UPDATE lessons SET title = ?, content = ?, premium = ? WHERE id = ?",
+        [title, content, premium ? 1 : 0, req.params.id],
         function(err){
 
             if(err) return res.json({ success:false })
-             if (quizzes && quizzes.length > 0) {
+
+            if (quizzes && quizzes.length > 0) {
 
                 quizzes.forEach(q => {
+
                     if (q.id) {
 
                         lessonDB.run(
-                            `UPDATE quizzes SET question = ?, image = ?, options = ?, correct_answer = ? WHERE id = ?`,
+                            `UPDATE quizzes 
+                             SET question = ?, image = ?, options = ?, correct_answer = ? 
+                             WHERE id = ?`,
                             [
                                 q.question,
                                 q.image || null,
@@ -588,12 +1289,13 @@ app.put("/update-lesson/:id", (req, res) => {
                                 q.id
                             ]
                         )
-                    } 
 
-                    else {
+                    } else {
 
                         lessonDB.run(
-                            `INSERT INTO quizzes (lesson_id, question, image, options, correct_answer) VALUES (?, ?, ?, ?, ?)`,
+                            `INSERT INTO quizzes 
+                             (lesson_id, question, image, options, correct_answer) 
+                             VALUES (?, ?, ?, ?, ?)`,
                             [
                                 req.params.id,
                                 q.question,
@@ -613,7 +1315,226 @@ app.put("/update-lesson/:id", (req, res) => {
         }
     )
 })
+app.put("/update-css-lesson/:id", (req, res) => {
 
+    const { title, content, quizzes, premium } = req.body
+
+    cssDB.run(
+        "UPDATE lessons SET title = ?, content = ?, premium = ? WHERE id = ?",
+        [title, content, premium ? 1 : 0, req.params.id],
+        function(err){
+
+            if(err) return res.json({ success:false })
+
+            if (quizzes && quizzes.length > 0) {
+
+                quizzes.forEach(q => {
+
+                    if (q.id) {
+
+                        cssDB.run(
+                            `UPDATE quizzes 
+                             SET question = ?, image = ?, options = ?, correct_answer = ? 
+                             WHERE id = ?`,
+                            [
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct,
+                                q.id
+                            ]
+                        )
+
+                    } else {
+
+                        cssDB.run(
+                            `INSERT INTO quizzes 
+                             (lesson_id, question, image, options, correct_answer) 
+                             VALUES (?, ?, ?, ?, ?)`,
+                            [
+                                req.params.id,
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct
+                            ]
+                        )
+
+                    }
+
+                })
+
+            }
+
+            res.json({ success:true })
+        }
+    )
+})
+app.put("/update-c-lesson/:id", (req, res) => {
+
+    const { title, content, quizzes, premium } = req.body
+
+    cDB.run(
+        "UPDATE lessons SET title = ?, content = ?, premium = ? WHERE id = ?",
+        [title, content, premium ? 1 : 0, req.params.id],
+        function(err){
+
+            if(err) return res.json({ success:false })
+
+            if (quizzes && quizzes.length > 0) {
+
+                quizzes.forEach(q => {
+
+                    if (q.id) {
+
+                        cDB.run(
+                            `UPDATE quizzes 
+                             SET question = ?, image = ?, options = ?, correct_answer = ? 
+                             WHERE id = ?`,
+                            [
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct,
+                                q.id
+                            ]
+                        )
+
+                    } else {
+
+                        cDB.run(
+                            `INSERT INTO quizzes 
+                             (lesson_id, question, image, options, correct_answer) 
+                             VALUES (?, ?, ?, ?, ?)`,
+                            [
+                                req.params.id,
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct
+                            ]
+                        )
+
+                    }
+
+                })
+
+            }
+
+            res.json({ success:true })
+        }
+    )
+})
+app.put("/update-java-lesson/:id", (req, res) => {
+
+    const { title, content, quizzes, premium } = req.body
+
+    javaDB.run(
+        "UPDATE lessons SET title = ?, content = ?, premium = ? WHERE id = ?",
+        [title, content, premium ? 1 : 0, req.params.id],
+        function(err){
+
+            if(err) return res.json({ success:false })
+
+            if (quizzes && quizzes.length > 0) {
+
+                quizzes.forEach(q => {
+
+                    if (q.id) {
+
+                        javaDB.run(
+                            `UPDATE quizzes 
+                             SET question = ?, image = ?, options = ?, correct_answer = ? 
+                             WHERE id = ?`,
+                            [
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct,
+                                q.id
+                            ]
+                        )
+
+                    } else {
+
+                        javaDB.run(
+                            `INSERT INTO quizzes 
+                             (lesson_id, question, image, options, correct_answer) 
+                             VALUES (?, ?, ?, ?, ?)`,
+                            [
+                                req.params.id,
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct
+                            ]
+                        )
+
+                    }
+
+                })
+
+            }
+
+            res.json({ success:true })
+        }
+    )
+})
+app.put("/update-python-lesson/:id", (req, res) => {
+
+    const { title, content, quizzes, premium } = req.body
+
+    pythonDB.run(
+        "UPDATE lessons SET title = ?, content = ?, premium = ? WHERE id = ?",
+        [title, content, premium ? 1 : 0, req.params.id],
+        function(err){
+
+            if(err) return res.json({ success:false })
+
+            if (quizzes && quizzes.length > 0) {
+
+                quizzes.forEach(q => {
+
+                    if (q.id) {
+
+                        pythonDB.run(
+                            `UPDATE quizzes 
+                             SET question = ?, image = ?, options = ?, correct_answer = ? 
+                             WHERE id = ?`,
+                            [
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct,
+                                q.id
+                            ]
+                        )
+
+                    } else {
+
+                        pythonDB.run(
+                            `INSERT INTO quizzes 
+                             (lesson_id, question, image, options, correct_answer) 
+                             VALUES (?, ?, ?, ?, ?)`,
+                            [
+                                req.params.id,
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct
+                            ]
+                        )
+
+                    }
+
+                })
+
+            }
+
+            res.json({ success:true })
+        }
+    )
+})
 app.get('/startquiz/:lessonId', (req, res) => {
 
     lessonDB.all(
@@ -649,6 +1570,257 @@ app.get('/quiz/:lessonId', (req,res)=>{
                 page: "quiz"
             })
 
+        }
+    )
+
+})
+app.get('/startquizcss/:lessonId', (req, res) => {
+
+    cssDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes) => {
+
+            if (err) return res.send("Database error")
+
+            res.render("startquizcss", {
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: 'startquizcss'
+            })
+        }
+    )
+})
+
+app.get('/quizcss/:lessonId', (req,res)=>{
+
+    cssDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes)=>{
+
+            if(err || quizzes.length === 0){
+                return res.send("ไม่พบคำถาม")
+            }
+
+            res.render("quizcss",{
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: "quizcss"
+            })
+
+        }
+    )
+
+})
+app.get('/startquizc/:lessonId', (req, res) => {
+
+    cDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes) => {
+
+            if (err) return res.send("Database error")
+
+            res.render("startquizc", {
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: 'startquizc'
+            })
+        }
+    )
+})
+
+app.get('/quizc/:lessonId', (req,res)=>{
+
+    cDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes)=>{
+
+            if(err || quizzes.length === 0){
+                return res.send("ไม่พบคำถาม")
+            }
+
+            res.render("quizc",{
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: "quizc"
+            })
+
+        }
+    )
+
+})
+app.get('/startquizjava/:lessonId', (req, res) => {
+
+    javaDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes) => {
+
+            if (err) return res.send("Database error")
+
+            res.render("startquizjava", {
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: 'startquizjava'
+            })
+        }
+    )
+})
+
+app.get('/quizjava/:lessonId', (req,res)=>{
+
+    javaDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes)=>{
+
+            if(err || quizzes.length === 0){
+                return res.send("ไม่พบคำถาม")
+            }
+
+            res.render("quizjava",{
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: "quizjava"
+            })
+
+        }
+    )
+
+})
+app.get('/startquizpython/:lessonId', (req, res) => {
+
+    pythonDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes) => {
+
+            if (err) return res.send("Database error")
+
+            res.render("startquizpython", {
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: 'startquizpython'
+            })
+        }
+    )
+})
+
+app.get('/quizpython/:lessonId', (req,res)=>{
+
+    pythonDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes)=>{
+
+            if(err || quizzes.length === 0){
+                return res.send("ไม่พบคำถาม")
+            }
+
+            res.render("quizpython",{
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: "quizpython"
+            })
+
+        }
+    )
+
+})
+app.post("/add-html-level",(req,res)=>{
+
+    if(!req.session.user){
+        return res.sendStatus(401)
+    }
+
+    db.run(
+        "UPDATE users SET html_level = html_level + 10 WHERE username = ?",
+        [req.session.user.username],
+        (err)=>{
+            if(err){
+                console.log(err)
+                return res.sendStatus(500)
+            }
+            res.sendStatus(200)
+        }
+    )
+
+})
+app.post("/add-css-level",(req,res)=>{
+
+    if(!req.session.user){
+        return res.sendStatus(401)
+    }
+
+    db.run(
+        "UPDATE users SET css_level = css_level + 10 WHERE username = ?",
+        [req.session.user.username],
+        (err)=>{
+            if(err){
+                console.log(err)
+                return res.sendStatus(500)
+            }
+            res.sendStatus(200)
+        }
+    )
+
+})
+app.post("/add-c-level",(req,res)=>{
+
+    if(!req.session.user){
+        return res.sendStatus(401)
+    }
+
+    db.run(
+        "UPDATE users SET c_level = c_level + 10 WHERE username = ?",
+        [req.session.user.username],
+        (err)=>{
+            if(err){
+                console.log(err)
+                return res.sendStatus(500)
+            }
+            res.sendStatus(200)
+        }
+    )
+
+})
+app.post("/add-java-level",(req,res)=>{
+
+    if(!req.session.user){
+        return res.sendStatus(401)
+    }
+
+    db.run(
+        "UPDATE users SET java_level = java_level + 10 WHERE username = ?",
+        [req.session.user.username],
+        (err)=>{
+            if(err){
+                console.log(err)
+                return res.sendStatus(500)
+            }
+            res.sendStatus(200)
+        }
+    )
+
+})
+app.post("/add-python-level",(req,res)=>{
+
+    if(!req.session.user){
+        return res.sendStatus(401)
+    }
+
+    db.run(
+        "UPDATE users SET python_level = python_level + 10 WHERE username = ?",
+        [req.session.user.username],
+        (err)=>{
+            if(err){
+                console.log(err)
+                return res.sendStatus(500)
+            }
+            res.sendStatus(200)
         }
     )
 

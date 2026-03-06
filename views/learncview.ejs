@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title><%= lesson.title %></title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/learn.css">
+    <link rel="stylesheet" href="/contextview.css">
+</head>
+<body>
+
+<%- include("nav") %>
+
+<div class="learn-container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <img src="/resource/c.png" class="sidebar-logo">
+        <% lessons.forEach((l, index) => { %>
+            <a href="/learncview/<%= l.id %>" 
+               class="sidebar-item <%= l.id == lesson.id ? 'active' : '' %>">
+               
+                <span class="number">
+                    <%= String(index+1).padStart(2,'0') %>
+                </span>
+
+                <span class="title"><%= l.title %></span>
+            </a>
+        <% }) %>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+        <div class="lesson-content">
+            <%
+            const blocks = JSON.parse(lesson.content)
+            %>
+
+            <% blocks.forEach(block => { %>
+
+                <div class="fade-up content-block" 
+     style="text-align:<%= block.align %>; margin-bottom:15px;">
+                    <%- block.content %>
+                </div>
+
+            <% }) %>
+            <% if(!user || (user.role !== "premium" && user.role !== "admin")) { %>
+
+                <!-- 🔒 ล็อค -->
+                <div class="btn-2 locked fade-up">
+                    🔒 Premium Quiz
+                </div>
+
+            <% } else { %>
+
+                <!-- ✅ เข้าได้ -->
+                <a href="/startquizc/<%= lesson.id %>" class="btn-2 fade-up">
+                    เริ่มทำแบบทดสอบ
+                </a>
+
+            <% } %>
+        </div>
+
+        <div class="next-btn-wrapper">
+            <% 
+                const currentIndex = lessons.findIndex(l => l.id == lesson.id);
+                const nextLesson = lessons[currentIndex + 1];
+            %>
+
+            <% if(nextLesson){ %>
+                <a href="/learncview/<%= nextLesson.id %>" class="next-btn">
+                    บทถัดไป →
+                </a>
+            <% } %>
+        </div>
+
+    </div>
+
+</div>
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    // SIDEBAR LOGO
+    const logo = document.querySelector(".sidebar-logo");
+    setTimeout(() => {
+        logo.classList.add("show");
+    }, 200);
+
+    // SIDEBAR ITEMS (stagger)
+    const items = document.querySelectorAll(".sidebar-item");
+    items.forEach((item, index) => {
+        setTimeout(() => {
+            item.classList.add("show");
+        }, 400 + (index * 120));
+    });
+
+    // CONTENT BLOCKS (fade up)
+    const blocks = document.querySelectorAll(".content-block");
+    blocks.forEach((block, index) => {
+        setTimeout(() => {
+            block.classList.add("show");
+        }, 600 + (index * 150));
+    });
+
+    // NEXT BUTTON
+    const nextBtn = document.querySelector(".next-btn");
+    if(nextBtn){
+        setTimeout(() => {
+            nextBtn.classList.add("show");
+        }, 1000 + (blocks.length * 100));
+    }
+    const quizBtn = document.querySelector(".btn-2");
+    if(quizBtn){
+        setTimeout(() => {
+            quizBtn.classList.add("show");
+        }, 800 + (blocks.length * 120));
+    }
+});
+
+</script>
+</body>
+</html>

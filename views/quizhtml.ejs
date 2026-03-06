@@ -118,7 +118,11 @@ document.getElementById("nextbtn").onclick = ()=>{
 
         const percent = score / quizzes.length
         const passed = percent >= 0.7
-
+        if(passed){
+            fetch("/add-html-level",{
+            method:"POST"
+            })
+        }
         document.querySelector(".quiz-card").innerHTML =
         `<div class="score-page">
 

@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <title>เรียน CSS</title>
+    <title>เรียน HTML</title>
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/learnview.css">
 </head>
@@ -13,42 +13,73 @@
 <div class="courses-wrapper">
 
     <div class="left-side">
-        <img src="/resource/html.png" class="html-logo">
+        <img src="/resource/css.png" class="html-logo">
     </div>
 
     <div class="right-side">
 
-        <h1 class="course-title fade-up">พื้นฐานการเขียน CSS</h1>
+        <h1 class="course-title fade-up">พื้นฐานการเขียน HTML</h1>
         <p class="course-desc fade-up">
-            เรียนรู้โครงสร้างพื้นฐานของเว็บไซต์ เข้าใจการใช้แท็ก การจัดวางเนื้อหา รูปภาพ ลิงก์ และฟอร์ม
-            เหมาะสำหรับผู้เริ่มต้นที่อยากสร้างหน้าเว็บของตัวเองตั้งแต่ศูนย์
+            เรียนรู้การออกแบบและตกแต่ง
+            เว็บไซต์ให้สวยงามด้วย CSS เข้าใจเรื่องสี ฟอนต์ Layout (Flexbox / Grid) และ Responsive Design
         </p>
 
-        <% lessons.forEach((lesson, index) => { %>
+       <% lessons.forEach((lesson, index) => { %>
 
-            <a href="/learncssview/<%= lesson.id %>" class="lesson-card">
-                        
-                <div class="lesson-left">
-                    <span class="lesson-number">
-                        <%= String(index + 1).padStart(2, '0') %>
-                    </span>
+        <% if (lesson.premium == 1 && (!user || (user.role !== "premium" && user.role !== "admin"))) { %>
+
+        <!-- 🔒 ล็อค -->
+        <div class="lesson-card locked">
                     
-                    <span class="lesson-title">
-                        <%= lesson.title %>
-                    </span>
-                </div>
+            <div class="lesson-left">
+                <span class="lesson-number">
+                    <%= String(index + 1).padStart(2, '0') %>
+                </span>
+                
+                <span class="lesson-title">
+                    <%= lesson.title %>
+                    <span class="premium-badge">🔒 Premium</span>
+                </span>
+            </div>
 
-                <div class="lesson-right">
-                    <div class="progress-bar">
-                        <div class="progress" style="width: <%= lesson.progress || 0 %>%"></div>
-                    </div>
-                    <span class="arrow">›</span>
-                </div>
+            <div class="lesson-right">
+                <span class="arrow">🔒</span>
+            </div>
 
-            </a>
+        </div>
+
+        <% } else { %>
+
+        <!-- ✅ เข้าได้ -->
+        <a href="/learncssview/<%= lesson.id %>" class="lesson-card">
+                    
+            <div class="lesson-left">
+                <span class="lesson-number">
+                    <%= String(index + 1).padStart(2, '0') %>
+                </span>
+                
+                <span class="lesson-title">
+                    <%= lesson.title %>
+
+                    <% if (lesson.premium == 1) { %>
+                        <span class="premium-badge">🔒 Premium</span>
+                    <% } %>
+
+                </span>
+            </div>
+
+            <div class="lesson-right">
+                <div class="progress-bar">
+                    <div class="progress" style="width: <%= lesson.progress || 0 %>%"></div>
+                </div>
+                <span class="arrow">›</span>
+            </div>
+
+        </a>
+
+        <% } %>
 
         <% }) %>
-
     </div>
     
 </div>

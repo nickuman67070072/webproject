@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>เรียน HTML</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/learnview.css">
+</head>
+<body>
+
+<%- include("nav") %>
+
+<div class="courses-wrapper">
+
+    <div class="left-side">
+        <img src="/resource/java.png" class="html-logo">
+    </div>
+
+    <div class="right-side">
+
+        <h1 class="course-title fade-up">พื้นฐานการเขียน JAVA</h1>
+        <p class="course-desc fade-up">
+            เพิ่มความสามารถให้เว็บไซต์มีความโต้ตอบ (Interactive) เรียนรู้ตัวแปร เงื่อนไข Loop Function และการจัดการ DOM
+        </p>
+
+       <% lessons.forEach((lesson, index) => { %>
+
+        <% if (lesson.premium == 1 && (!user || (user.role !== "premium" && user.role !== "admin"))) { %>
+
+        <!-- 🔒 ล็อค -->
+        <div class="lesson-card locked">
+                    
+            <div class="lesson-left">
+                <span class="lesson-number">
+                    <%= String(index + 1).padStart(2, '0') %>
+                </span>
+                
+                <span class="lesson-title">
+                    <%= lesson.title %>
+                    <span class="premium-badge">🔒 Premium</span>
+                </span>
+            </div>
+
+            <div class="lesson-right">
+                <span class="arrow">🔒</span>
+            </div>
+
+        </div>
+
+        <% } else { %>
+
+        <!-- ✅ เข้าได้ -->
+        <a href="/learnjavaview/<%= lesson.id %>" class="lesson-card">
+                    
+            <div class="lesson-left">
+                <span class="lesson-number">
+                    <%= String(index + 1).padStart(2, '0') %>
+                </span>
+                
+                <span class="lesson-title">
+                    <%= lesson.title %>
+
+                    <% if (lesson.premium == 1) { %>
+                        <span class="premium-badge">🔒 Premium</span>
+                    <% } %>
+
+                </span>
+            </div>
+
+            <div class="lesson-right">
+                <div class="progress-bar">
+                    <div class="progress" style="width: <%= lesson.progress || 0 %>%"></div>
+                </div>
+                <span class="arrow">›</span>
+            </div>
+
+        </a>
+
+        <% } %>
+
+        <% }) %>
+    </div>
+    
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    // โลโก้ซ้าย (fade อย่างเดียว)
+    const logo = document.querySelector(".html-logo")
+    setTimeout(() => {
+        logo.classList.add("animate-logo")
+    }, 100)
+
+    // หัวข้อ
+    const title = document.querySelector(".course-title")
+    setTimeout(() => {
+        title.classList.add("animate-down")
+    }, 300)
+
+    // คำอธิบาย
+    const desc = document.querySelector(".course-desc")
+    setTimeout(() => {
+        desc.classList.add("animate-down")
+    }, 500)
+
+    // Lesson cards
+    const cards = document.querySelectorAll(".lesson-card")
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.classList.add("show")
+        }, 700 + (index * 90))
+    })
+
+})
+document.addEventListener("DOMContentLoaded", function(){
+    const logo = document.querySelector(".html-logo");
+    setTimeout(() => {
+        logo.classList.add("animate-logo");
+    }, 200);
+});
+document.addEventListener("DOMContentLoaded", () => {
+
+    // LOGO
+    const logo = document.querySelector(".html-logo");
+    setTimeout(() => {
+        logo.classList.add("show");
+    }, 200);
+
+    // TITLE + DESC
+    const texts = document.querySelectorAll(".fade-up");
+    texts.forEach((el, index) => {
+        setTimeout(() => {
+            el.classList.add("show");
+        }, 400 + (index * 200));
+    });
+
+    // LESSON CARDS (stagger effect)
+    const lessons = document.querySelectorAll(".lesson-card");
+    lessons.forEach((card, index) => {
+        setTimeout(() => {
+            card.classList.add("show");
+        }, 800 + (index * 200));
+    });
+
+});
+</script>
+</body>
+</html>

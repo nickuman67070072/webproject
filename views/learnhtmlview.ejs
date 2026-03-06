@@ -16,7 +16,6 @@
     <!-- SIDEBAR -->
     <div class="sidebar">
         <img src="/resource/html.png" class="sidebar-logo">
-
         <% lessons.forEach((l, index) => { %>
             <a href="/learnhtmlview/<%= l.id %>" 
                class="sidebar-item <%= l.id == lesson.id ? 'active' : '' %>">
@@ -45,7 +44,21 @@
                 </div>
 
             <% }) %>
-            <a href="/startquiz/<%= lesson.id %>" class="btn-2 fade-up">เริ่มทำแบบทดสอบ</a>
+            <% if(!user || (user.role !== "premium" && user.role !== "admin")) { %>
+
+                <!-- 🔒 ล็อค -->
+                <div class="btn-2 locked fade-up">
+                    🔒 Premium Quiz
+                </div>
+
+            <% } else { %>
+
+                <!-- ✅ เข้าได้ -->
+                <a href="/startquiz/<%= lesson.id %>" class="btn-2 fade-up">
+                    เริ่มทำแบบทดสอบ
+                </a>
+
+            <% } %>
         </div>
 
         <div class="next-btn-wrapper">

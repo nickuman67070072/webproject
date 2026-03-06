@@ -45,7 +45,7 @@
                     </div>
                     <div class="course-details">
                         <h3><%= course.name %></h3>
-                        <% if(course.progress >= 0) { %>
+                        <% if(course.progress >= 100) { %>
                             <a href="/certificate/<%= course.name %>" class="btn-cert" target="_blank">
                                 E-Certificate
                             </a>
