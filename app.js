@@ -41,7 +41,13 @@ app.use((req, res, next) => {
    GET ROUTES (ของเดิมคุณ)
 ========================= */
 app.get('/', (req, res) => {
-    res.render('login', { page: 'login' });
+    // ถ้าล็อกอินแล้ว ให้แสดงหน้า index (หรือหน้าหลักที่คุณมีปุ่ม "เริ่มเรียนเลย")
+    if (req.session.user) {
+        res.render('login', { page: 'login' }); 
+    } else {
+        // ถ้ายังไม่ได้ล็อกอิน ค่อยแสดงหน้า login
+        res.render('login', { page: 'login' });
+    }
 });
 
 app.get('/login', (req, res) => {
@@ -75,7 +81,6 @@ app.get('/addcss', (req, res) => {
     res.render('addcss', { page: 'addcss' });
 });
 app.get("/learncss", (req, res) => {
-
     cssDB.all(
         "SELECT * FROM lessons ORDER BY id ASC",
         [],
@@ -165,7 +170,37 @@ app.get("/learnhtmlview/:id", (req, res) => {
         )
     })
 })
+app.get("/certificate/:course", (req, res) => {
+    if (!req.session.user) return res.redirect("/login");
 
+    const courseName = req.params.course; // รับชื่อคอร์ส เช่น "พื้นฐานการเขียน HTML"
+
+    db.get(
+        "SELECT firstname, lastname FROM users WHERE username = ?",
+        [req.session.user.username],
+        (err, user) => {
+            if (err || !user) return res.send("ไม่พบข้อมูลผู้ใช้");
+
+            // ตรวจสอบว่ามีชื่อ-นามสกุลไหม ถ้าไม่มีให้ใช้ Username แทนไปก่อน
+            const fullname = (user.firstname && user.lastname) 
+                ? `${user.firstname} ${user.lastname}` 
+                : req.session.user.username;
+
+            res.render("certificate", {
+                name: fullname,
+                course: courseName
+            });
+        }
+    );
+});
+app.get('/logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.log(err);
+        }
+        res.redirect('/login'); // ออกจากระบบแล้วส่งไปหน้า Login
+    });
+});
 /* =========================
    POST ROUTES (เพิ่มใหม่)
 ========================= */
