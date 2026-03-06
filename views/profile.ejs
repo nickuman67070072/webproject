@@ -28,14 +28,14 @@
         <div class="my-courses">
             <h2>คอร์สของฉัน</h2>
 
-            <% 
+            <%
             const myCourses = [
-                { name: 'พื้นฐานการเขียน HTML', progress: userData.html_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/732/732212.png' },
-                { name: 'พื้นฐานการเขียน CSS', progress: userData.css_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/732/732190.png' },
-                { name: 'JavaScript สำหรับเริ่มต้น', progress: userData.java_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' },
-                { name: 'JavaScript สำหรับเริ่มต้น', progress: userData.c_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' },
-                { name: 'JavaScript สำหรับเริ่มต้น', progress: userData.python_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' }
-            ]; 
+                { name: 'พื้นฐานการเขียน HTML', progress: userData.html_level || 0, icon: '/resource/html.png' },
+                { name: 'พื้นฐานการเขียน CSS', progress: userData.css_level || 0, icon: '/resource/css.png' },
+                { name: 'พื้นฐานการเขียน Javascript', progress: userData.java_level || 0, icon: '/resource/java.png' },
+                { name: 'พื้นฐานการเขียน C', progress: userData.c_level || 0, icon: '/resource/c.png' },
+                { name: 'พื้นฐานการเขียน Python', progress: userData.python_level || 0, icon: '/resource/python.png' }
+            ];
             %>
 
             <% myCourses.forEach(function(course) { %>
@@ -45,8 +45,10 @@
                     </div>
                     <div class="course-details">
                         <h3><%= course.name %></h3>
-                        <% if(course.progress >= 100) { %>
-                            <button class="btn-cert">ดู E-Certificate</button>
+                        <% if(course.progress >= 0) { %>
+                            <a href="/certificate/<%= course.name %>" class="btn-cert" target="_blank">
+                                E-Certificate
+                            </a>
                         <% } %>
                     </div>
                     <div class="progress-section">
@@ -55,7 +57,6 @@
                             <div class="progress-bar" style="width:<%= course.progress %>%"></div>
                         </div>
                     </div>
-                    <i class="fa-solid fa-chevron-right arrow-icon"></i>
                 </div>
             <% }); %>
         </div>

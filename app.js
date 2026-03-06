@@ -41,7 +41,13 @@ app.use((req, res, next) => {
    GET ROUTES (ของเดิมคุณ)
 ========================= */
 app.get('/', (req, res) => {
-    res.render('login', { page: 'login' });
+    // ถ้าล็อกอินแล้ว ให้แสดงหน้า index (หรือหน้าหลักที่คุณมีปุ่ม "เริ่มเรียนเลย")
+    if (req.session.user) {
+        res.render('login', { page: 'login' }); 
+    } else {
+        // ถ้ายังไม่ได้ล็อกอิน ค่อยแสดงหน้า login
+        res.render('login', { page: 'login' });
+    }
 });
 
 app.get('/login', (req, res) => {
@@ -75,7 +81,6 @@ app.get('/addcss', (req, res) => {
     res.render('addcss', { page: 'addcss' });
 });
 app.get("/learncss", (req, res) => {
-
     cssDB.all(
         "SELECT * FROM lessons ORDER BY id ASC",
         [],
@@ -165,7 +170,37 @@ app.get("/learnhtmlview/:id", (req, res) => {
         )
     })
 })
+app.get("/certificate/:course", (req, res) => {
+    if (!req.session.user) return res.redirect("/login");
 
+    const courseName = req.params.course; // รับชื่อคอร์ส เช่น "พื้นฐานการเขียน HTML"
+
+    db.get(
+        "SELECT firstname, lastname FROM users WHERE username = ?",
+        [req.session.user.username],
+        (err, user) => {
+            if (err || !user) return res.send("ไม่พบข้อมูลผู้ใช้");
+
+            // ตรวจสอบว่ามีชื่อ-นามสกุลไหม ถ้าไม่มีให้ใช้ Username แทนไปก่อน
+            const fullname = (user.firstname && user.lastname) 
+                ? `${user.firstname} ${user.lastname}` 
+                : req.session.user.username;
+
+            res.render("certificate", {
+                name: fullname,
+                course: courseName
+            });
+        }
+    );
+});
+app.get('/logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.log(err);
+        }
+        res.redirect('/login'); // ออกจากระบบแล้วส่งไปหน้า Login
+    });
+});
 /* =========================
    POST ROUTES (เพิ่มใหม่)
 ========================= */
@@ -344,7 +379,7 @@ const lessonDB = new sqlite3.Database('./addhtml.db', (err)=>{
     }
 });
 app.post("/add-lesson", (req, res) => {
-    const { title, content } = req.body
+    const { title, content, quizzes } = req.body
 
     lessonDB.run(
     `INSERT INTO lessons (title, content) VALUES (?, ?)`,
@@ -356,9 +391,36 @@ app.post("/add-lesson", (req, res) => {
             return res.status(500).json({ success:false })
         }
 
+        const lessonId = this.lastID
+
+        if (quizzes && quizzes.length > 0) {
+
+            quizzes.forEach(q => {
+
+                lessonDB.run(
+                    `INSERT INTO quizzes 
+                    (lesson_id, question, image, options, correct_answer) VALUES (?, ?, ?, ?, ?)`,
+                    [
+                        lessonId,
+                        q.question,
+                        q.image || null,
+                        JSON.stringify(q.options),
+                        q.correct
+                    ],
+                    (err) => {
+                        if (err) {
+                            console.log("Quiz insert error:", err)
+                        }
+                    }
+                )
+
+            })
+
+        }
+
         res.json({
             success: true,
-            id: this.lastID
+            id: lessonId
         })
     }
     )
@@ -408,9 +470,45 @@ app.put("/update-css-lesson/:id", (req, res) => {
 })
 app.delete("/delete-lesson/:id", (req, res) => {
 
-    lessonDB.run("DELETE FROM lessons WHERE id = ?", [req.params.id], (err)=>{
-        if(err) return res.json({success:false})
-        res.json({success:true})
+    const id = parseInt(req.params.id)
+
+    lessonDB.serialize(() => {
+
+        lessonDB.run(
+            "DELETE FROM quizzes WHERE lesson_id = ?",[id],
+            function(err){
+                if(err){
+                    console.log(err)
+                    return res.json({success:false})
+                }
+
+                lessonDB.run(
+                    "DELETE FROM lessons WHERE id = ?",
+                    [id],
+                    function(err){
+
+                        if(err){
+                            console.log(err)
+                            return res.json({success:false})
+                        }
+
+                        lessonDB.run(
+                            "UPDATE lessons SET id = id - 1 WHERE id > ?",[id]
+                        )
+
+                        lessonDB.run(
+                            "UPDATE quizzes SET lesson_id = lesson_id - 1 WHERE lesson_id > ?",[id]
+                        )
+
+                        lessonDB.run("DELETE FROM sqlite_sequence WHERE name='lessons'")
+                        lessonDB.run("DELETE FROM sqlite_sequence WHERE name='quizzes'")
+
+                        res.json({ success:true })
+                    }
+                )
+            }
+        )
+
     })
 })
 app.get("/lessons-css", (req, res) => {
@@ -449,13 +547,25 @@ app.get("/lesson/:id", (req, res) => {
         [req.params.id],
         (err, row) => {
             if (err || !row) return res.json({})
-            res.json(row)
+            lessonDB.all(
+                "SELECT * FROM quizzes WHERE lesson_id = ?",
+                [req.params.id],
+                (err, quizzes) => {
+
+                    if (err) quizzes = []
+
+                    res.json({
+                        row,
+                        quizzes: quizzes
+                    })
+                }
+            )
         }
     )
 })
 app.put("/update-lesson/:id", (req, res) => {
 
-    const { title, content } = req.body
+    const { title, content, quizzes } = req.body
 
     lessonDB.run(
         "UPDATE lessons SET title = ?, content = ? WHERE id = ?",
@@ -463,12 +573,86 @@ app.put("/update-lesson/:id", (req, res) => {
         function(err){
 
             if(err) return res.json({ success:false })
+             if (quizzes && quizzes.length > 0) {
+
+                quizzes.forEach(q => {
+                    if (q.id) {
+
+                        lessonDB.run(
+                            `UPDATE quizzes SET question = ?, image = ?, options = ?, correct_answer = ? WHERE id = ?`,
+                            [
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct,
+                                q.id
+                            ]
+                        )
+                    } 
+
+                    else {
+
+                        lessonDB.run(
+                            `INSERT INTO quizzes (lesson_id, question, image, options, correct_answer) VALUES (?, ?, ?, ?, ?)`,
+                            [
+                                req.params.id,
+                                q.question,
+                                q.image || null,
+                                JSON.stringify(q.options),
+                                q.correct
+                            ]
+                        )
+
+                    }
+
+                })
+
+            }
 
             res.json({ success:true })
         }
     )
 })
 
+app.get('/startquiz/:lessonId', (req, res) => {
+
+    lessonDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes) => {
+
+            if (err) return res.send("Database error")
+
+            res.render("startquiz", {
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: 'startquiz'
+            })
+        }
+    )
+})
+
+app.get('/quiz/:lessonId', (req,res)=>{
+
+    lessonDB.all(
+        "SELECT * FROM quizzes WHERE lesson_id = ?",
+        [req.params.lessonId],
+        (err, quizzes)=>{
+
+            if(err || quizzes.length === 0){
+                return res.send("ไม่พบคำถาม")
+            }
+
+            res.render("quizhtml",{
+                quizzes: quizzes,
+                lessonId: req.params.lessonId,
+                page: "quiz"
+            })
+
+        }
+    )
+
+})
 /* =========================
    START SERVER
 ========================= */
