@@ -111,8 +111,18 @@ html, body {
 /* ===== NEXT BUTTON ===== */
 
 .next-btn {
-    opacity: 0;
-    transform: translateY(20px);
+    position: fixed;
+    right: 40px;
+    bottom: 30px;
+
+    background: #2c5aa0;
+    color: white;
+    padding: 14px 28px;
+    border-radius: 50px;
+    text-decoration: none;
+
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    z-index: 1000;
 }
 
 .next-btn.show {

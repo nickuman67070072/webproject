@@ -222,7 +222,7 @@ window.saveContent = function() {
     blocks.forEach(block => {
 
         const quizBlock = block.querySelector(".quiz-block")
-
+        const content = block.querySelector(".block-content").innerHTML
         let align = "left"
         if(block.classList.contains("align-center")) align = "center"
         if(block.classList.contains("align-right")) align = "right"
@@ -334,11 +334,8 @@ function editLesson(id){
     fetch("/lesson/" + id)
     .then(res => res.json())
     .then(data => {
-
         openModal()
-
         document.querySelector('input[name="title"]').value = data.row.title
-
         const editor = document.getElementById("editor")
         editor.innerHTML = ""
 

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรไฟล์ของฉัน</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include("nav") %>
+
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="avatar-container">
+                <img id="display-avatar" src="<%= userData.profile_img || 'https://www.w3schools.com/howto/img_avatar.png' %>" alt="Avatar">
+            </div>
+            <div class="profile-info">
+                <h1 id="display-fullname">
+                    <%= userData.firstname || 'Firstname' %> <%= userData.lastname || 'Lastname' %>
+                    <span class="email-text">(<%= userData.username %>)</span>
+                </h1>
+                <button class="btn-edit-profile" onclick="openModal()">แก้ไขโปรไฟล์</button>
+            </div>
+        </div>
+
+        <div class="my-courses">
+            <h2>คอร์สของฉัน</h2>
+
+            <% 
+            const myCourses = [
+                { name: 'พื้นฐานการเขียน HTML', progress: userData.html_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/732/732212.png' },
+                { name: 'พื้นฐานการเขียน CSS', progress: userData.css_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/732/732190.png' },
+                { name: 'JavaScript สำหรับเริ่มต้น', progress: userData.java_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' },
+                { name: 'JavaScript สำหรับเริ่มต้น', progress: userData.c_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' },
+                { name: 'JavaScript สำหรับเริ่มต้น', progress: userData.python_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' }
+            ]; 
+            %>
+
+            <% myCourses.forEach(function(course) { %>
+                <div class="course-card <%= course.progress >= 100 ? 'completed' : '' %>">
+                    <div class="course-icon">
+                        <img src="<%= course.icon %>" alt="<%= course.name %>">
+                    </div>
+                    <div class="course-details">
+                        <h3><%= course.name %></h3>
+                        <% if(course.progress >= 100) { %>
+                            <button class="btn-cert">ดู E-Certificate</button>
+                        <% } %>
+                    </div>
+                    <div class="progress-section">
+                        <span class="progress-label"><%= course.progress %>%</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width:<%= course.progress %>%"></div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow-icon"></i>
+                </div>
+            <% }); %>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2>แก้ไขโปรไฟล์</h2>
+        
+        <div class="edit-avatar-wrapper">
+            <img id="preview-avatar" src="<%= userData.profile_img || 'https://www.w3schools.com/howto/img_avatar.png' %>">
+            <label for="file-input" class="upload-overlay">
+                <i class="fa-solid fa-camera"></i>
+            </label>
+            <input type="file" id="file-input" accept="image/*" onchange="previewImage(this)" style="display: none;">
+        </div>
+
+        <div class="input-group">
+            <label>ชื่อ (Firstname)</label>
+            <input type="text" id="edit-firstname" value="<%= userData.firstname || '' %>" placeholder="กรอกชื่อของคุณ">
+        </div>
+
+        <div class="input-group">
+            <label>นามสกุล (Lastname)</label>
+            <input type="text" id="edit-lastname" value="<%= userData.lastname || '' %>" placeholder="กรอกนามสกุลของคุณ">
+        </div>
+
+        <button class="btn-save" onclick="closeModal()">
+            <i class="fa-solid fa-check" style="margin-right: 8px;"></i>บันทึกและปิด
+        </button>
+    </div>
+</div>
+
+    <script>
+        const modal = document.getElementById("editModal");
+        let currentBase64 = "<%= userData.profile_img || '' %>";
+
+        function openModal() { modal.style.display = "block"; }
+
+        async function closeModal() {
+            modal.style.display = "none";
+            const fname = document.getElementById('edit-firstname').value;
+            const lname = document.getElementById('edit-lastname').value;
+
+            // บันทึกอัตโนมัติเมื่อปิด
+            const res = await fetch('/update-profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    firstname: fname,
+                    lastname: lname,
+                    profile_img: currentBase64
+                })
+            });
+            
+            // รีเฟรชหน้าเพื่อให้เห็นชื่อและรูปใหม่ทันที
+            if (res.ok) {
+                window.location.reload();
+            }
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('preview-avatar').src = e.target.result;
+                    currentBase64 = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+</body>
+</html>
