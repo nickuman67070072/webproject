@@ -1,0 +1,163 @@
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.courses-wrapper {
+    display: flex;
+    height: 100vh;
+}
+
+/* LEFT SIDE */
+.left-side {
+    width: 40%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #F9F8FA;
+}
+
+/* RIGHT SIDE */
+.right-side {
+    width: 60%;
+    padding: 90px;
+    overflow-y: auto;
+    height: 100vh;
+    box-sizing: border-box;  /* 👈 เพิ่มอันนี้ */
+}
+
+.course-title {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.course-desc {
+    color: #666;
+    margin-bottom: 40px;
+}
+
+/* LESSON CARD */
+.lesson-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #EEEEEE;
+    height: 80px;
+    padding: 20px;
+    width: 100%;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    transition: 0.2s;
+    text-decoration: none;   /* 👈 สำคัญ */
+    color: black;            /* 👈 สำคัญ */
+    opacity: 0;
+    transform: translateX(40px);
+}
+
+.lesson-card.show {
+    opacity: 1;
+    transform: translateX(0);
+    transition: all 0.6s cubic-bezier(.22,1,.36,1);
+}
+.html-logo {
+    width: 250px;
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-50px); /* ปรับตัวเลขตามต้องการ */
+}
+.lesson-card:hover {
+    background: #ffe9d6;
+    transform: translateX(-8px);
+}
+
+/* LEFT PART */
+.lesson-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.lesson-number {
+    font-size: 35px;
+    font-weight: bold;
+}
+
+.lesson-title {
+    text-decoration: none;
+    font-size: 35px;
+    color: black;
+    font-weight: bold;
+}
+
+/* RIGHT PART */
+.lesson-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.progress-bar {
+    width: 120px;
+    height: 8px;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    background: #ff7b00;
+}
+
+.arrow {
+    font-size: 22px;
+    color: #aaa;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ff7b00;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f2f2f2;
+}
+.right-side::-webkit-scrollbar {
+    width: 8px;
+}
+
+.right-side::-webkit-scrollbar-thumb {
+    background: #ff7b00;
+    border-radius: 10px;
+}
+
+.right-side::-webkit-scrollbar-track {
+    background: #f2f2f2;
+}
+@keyframes fadeInLogo {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+.animate-logo {
+    animation: fadeInLogo 0.8s cubic-bezier(.22,1,.36,1) forwards;
+}
+.fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+.fade-up.show {
+    opacity: 1;
+    transform: translateY(0);
+    transition: all 0.8s cubic-bezier(.22,1,.36,1);
+}

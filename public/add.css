@@ -1,0 +1,260 @@
+body{
+    margin:0;
+    background-color: #F9F8FA;
+}
+.container{
+    width: 90%;
+    margin: 40px auto;
+}
+.upload-card{
+    background: #F9F8FA;
+    height: 120px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: 0.2s ease;
+ }
+
+.upload-card:hover{
+    background: #d3d3d3;
+    transform: scale(1.01);
+}
+.circle{
+    width: 70px;
+    height: 70px;
+    border: 2px dashed #999;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    color: #777;
+}
+.modal{
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    padding-top:60px;
+}
+
+.modal-content{
+    background:#fff;
+    width:75%;
+    max-width:900px;
+    margin:3% auto;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+
+    display:flex;
+    flex-direction:column;
+    overflow: hidden;
+    max-height: 750px;
+}
+
+.close{
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/* ===================== */
+/* EDITOR */
+/* ===================== */
+
+.editor{
+    flex: 1;
+    overflow-y:auto;       /* เลื่อนเฉพาะกรอบเส้นประ */
+    border:2px dashed #aaa;
+    padding:20px;
+    background:#fff;
+    border-radius:10px;
+    max-height: 335px;
+}
+
+.editor.dragover{
+    background:#eef6ff;
+    border-color:#2196f3;
+}
+
+.block{
+    padding:15px;
+    margin-bottom:10px;
+    border:1px dashed #ccc;
+    border-radius:8px;
+    background:#fafafa;
+    cursor:move;
+}
+
+.block img{
+    max-width:100%;
+    border-radius:8px;
+}
+
+.dragging{
+    opacity:0.5;
+}
+
+/* ปุ่มใน modal */
+.modal-content button{
+    padding:8px 14px;
+    border:none;
+    background:#2196f3;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.modal-content button:hover{
+    background:#1976d2;
+}
+.block{
+    position: relative;
+    padding:15px;
+    margin-bottom:15px;
+    border:1px dashed #ccc;
+    border-radius:8px;
+    background:#fafafa;
+    cursor:move;
+    transition:0.2s ease;
+}
+
+.block-toolbar{
+    position:absolute;
+    top:-12px;
+    right:10px;
+    background:white;
+    border-radius:6px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.2);
+    display:flex;
+    gap:5px;
+    padding:4px 6px;
+    font-size:12px;
+}
+
+.block-toolbar button{
+    border:none;
+    background:#2196f3;
+    cursor:pointer;
+    padding:3px 6px;
+    border-radius:4px;
+}
+
+.block-toolbar button:hover{
+    background:#ddd;
+}
+
+.align-left{
+    text-align:left;
+}
+
+.align-center{
+    text-align:center;
+}
+
+.align-right{
+    text-align:right;
+}
+.block-content{
+    min-height:20px;
+}
+.modal-header{
+    padding:20px 30px;
+    border-bottom:1px solid #eee;
+}
+
+.modal-body{
+    padding:20px 30px;
+    flex:1;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+}
+
+.modal-footer{
+    margin-top: 0;
+    padding:15px 30px;
+    border-top:1px solid #eee;
+    background:#fff;
+}
+
+.lesson-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    opacity: 0;
+    animation: fadeSlide 0.5s ease forwards;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: #e6e2e2;
+    padding: 20px 30px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.fade-slide{
+    animation: fadeSlide 0.45s cubic-bezier(.22,1,.36,1) forwards;
+}
+.lesson-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.lesson-number {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.lesson-title {
+    font-size: 18px;
+}
+.delete-btn {
+    background: #ff5c5c;
+    border: none;
+    color: rgb(255, 255, 255);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.lesson-card:hover{
+    transform:scale(1.01);
+    background:rgb(201, 201, 201);
+}
+
+.lesson-card span{
+    font-size:20px;
+    font-weight:600;
+}
+
+.lesson-card button {
+    background: transparent;   /* เอาพื้นแดงออก */
+    border: none;              /* เอากรอบออก */
+    color: black;              /* ทำให้ X เป็นสีดำ */
+    font-size: 18px;
+    cursor: pointer;
+}
+#lessonList{
+    margin-top:20px;
+    display:flex;
+    flex-direction:column;
+}
+@keyframes fadeSlide {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
