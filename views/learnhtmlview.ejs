@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title><%= lesson.title %></title>
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/learn.css">
     <link rel="stylesheet" href="/contextview.css">
 </head>
 <body>
@@ -44,6 +45,7 @@
                 </div>
 
             <% }) %>
+            <a href="/startquiz/<%= lesson.id %>" class="btn-2">เริ่มทำแบบฝึกหัด</a>
         </div>
 
         <div class="next-btn-wrapper">
