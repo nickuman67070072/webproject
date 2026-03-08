@@ -461,7 +461,7 @@ app.post('/login', (req, res) => {
                 username: row.username,
                 role: row.role
             };
-            res.json({ success: true });
+            res.json({ success: true, role: row.role });
         } else {
             res.json({ success: false, message: "Username หรือ Password ไม่ถูกต้อง" });
         }
