@@ -429,7 +429,7 @@ app.post('/register', (req, res) => {
         });
     }
 
-    const sql = `INSERT INTO users (username, password) VALUES (?, ?)`;
+    const sql = `INSERT INTO users (username, password, role) VALUES (?, ?, 'user')`;
 
     db.run(sql, [username, password], function (err) {
         if (err) {
