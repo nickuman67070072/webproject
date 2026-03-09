@@ -429,7 +429,7 @@ app.post('/register', (req, res) => {
         });
     }
 
-    const sql = `INSERT INTO users (username, password, role) VALUES (?, ?, 'user')`;
+    const sql = `INSERT INTO users (username, password) VALUES (?, ?)`;
 
     db.run(sql, [username, password], function (err) {
         if (err) {
@@ -461,7 +461,7 @@ app.post('/login', (req, res) => {
                 username: row.username,
                 role: row.role
             };
-            res.json({ success: true, role: row.role });
+            res.json({ success: true });
         } else {
             res.json({ success: false, message: "Username หรือ Password ไม่ถูกต้อง" });
         }
@@ -1825,6 +1825,39 @@ app.post("/add-python-level",(req,res)=>{
     )
 
 })
+// หน้า Dashboard สำหรับ Admin
+app.get('/adddash', (req, res) => {
+    // เช็คสิทธิ์ Admin (ถ้ามี)
+    // if (!req.session.user || req.session.user.role !== 'admin') return res.redirect('/');
+
+    const sql = `SELECT * FROM users`;
+    db.all(sql, [], (err, rows) => {
+        if (err) return res.send("Database Error");
+
+        const usersWithStats = rows.map(user => {
+            // ดึงค่า level จาก DB (ถ้าไม่มีให้เป็น 0)
+            const html = user.html_level || 0;
+            const css = user.css_level || 0;
+            const js = user.java_level || 0; // ตามชื่อ field ใน DB ของคุณ
+            const c = user.c_level || 0;
+            const python = user.python_level || 0;
+
+            const totalScore = html + css + js + c + python;
+            const totalPercent = (totalScore / 500) * 100;
+
+            return {
+                ...user,
+                totalScore: totalScore,
+                totalPercent: totalPercent.toFixed(1)
+            };
+        });
+
+        res.render('adddash', { 
+            users: usersWithStats, 
+            page: 'admin' 
+        });
+    });
+});
 /* =========================
    START SERVER
 ========================= */

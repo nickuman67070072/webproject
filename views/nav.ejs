@@ -13,7 +13,7 @@
         <% } else { %>
 
             <% if (user.role === "admin") { %>
-                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/adddash">Dashboard</a></li>
             <% } else { %>
                 <li><a href="/membership" class="<%= page === 'member' ? 'active' : '' %>">สมัครสมาชิก</a></li>
             <% } %>
