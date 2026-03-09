@@ -41,11 +41,9 @@ app.use((req, res, next) => {
    GET ROUTES (ของเดิมคุณ)
 ========================= */
 app.get('/', (req, res) => {
-    // ถ้าล็อกอินแล้ว ให้แสดงหน้า index (หรือหน้าหลักที่คุณมีปุ่ม "เริ่มเรียนเลย")
     if (req.session.user) {
         res.render('login', { page: 'login' }); 
     } else {
-        // ถ้ายังไม่ได้ล็อกอิน ค่อยแสดงหน้า login
         res.render('login', { page: 'login' });
     }
 });
@@ -68,7 +66,6 @@ app.get('/learn', (req, res) => {
         return res.redirect('/learnadmin');
     }
 
-    // ถ้าเป็น user ปกติ
     res.render('learn', { page: 'learn' });
 });
 
@@ -218,8 +215,6 @@ app.get("/learnhtmlview/:id", (req, res) => {
                 if (err || !currentLesson) {
                     return res.send("Lesson not found")
                 }
-
-                // ⭐ เช็ค premium ตรงนี้
                 if (currentLesson.premium == 1) {
 
                     if (!req.session.user || 
@@ -228,8 +223,6 @@ app.get("/learnhtmlview/:id", (req, res) => {
                     }
 
                 }
-
-                // ⭐ render เหมือนเดิม
                 res.render("learnhtmlview", {
                     lessons: lessons,
                     lesson: currentLesson,
@@ -379,7 +372,7 @@ app.get("/learnpythonview/:id", (req, res) => {
 app.get("/certificate/:course", (req, res) => {
     if (!req.session.user) return res.redirect("/login");
 
-    const courseName = req.params.course; // รับชื่อคอร์ส เช่น "พื้นฐานการเขียน HTML"
+    const courseName = req.params.course; 
 
     db.get(
         "SELECT firstname, lastname FROM users WHERE username = ?",
@@ -387,7 +380,7 @@ app.get("/certificate/:course", (req, res) => {
         (err, user) => {
             if (err || !user) return res.send("ไม่พบข้อมูลผู้ใช้");
 
-            // ตรวจสอบว่ามีชื่อ-นามสกุลไหม ถ้าไม่มีให้ใช้ Username แทนไปก่อน
+            
             const fullname = (user.firstname && user.lastname) 
                 ? `${user.firstname} ${user.lastname}` 
                 : req.session.user.username;
@@ -404,7 +397,7 @@ app.get('/logout', (req, res) => {
         if (err) {
             console.log(err);
         }
-        res.redirect('/login'); // ออกจากระบบแล้วส่งไปหน้า Login
+        res.redirect('/login');
     });
 });
 /* =========================
@@ -520,13 +513,13 @@ function requireAdmin(req, res, next) {
 
     next();
 }
-// หน้า Profile: ดึงข้อมูลผู้ใช้จาก DB มาแสดง
+
 app.get('/profile', (req, res) => {
     if (!req.session.user) return res.redirect('/login');
 
     const sql = `SELECT * FROM users WHERE username = ?`;
     db.get(sql, [req.session.user.username], (err, row) => {
-        // ถ้าหาไม่เจอ หรือ Error ให้ส่ง Object เปล่าไปก่อนเพื่อไม่ให้หน้าเว็บพัง
+        
         if (err || !row) {
             return res.render('profile', { userData: {} }); 
         }
@@ -537,12 +530,11 @@ app.get('/profile', (req, res) => {
             { id: 'java', name: 'JavaScript สำหรับเริ่มต้น', progress: row.c_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' },
             { id: 'c', name: 'JavaScript สำหรับเริ่มต้น', progress: row.python_level || 0, icon: 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png' }
         ]
-        // ส่ง row (ที่มี html_progress, css_progress) ไปที่ EJS
+        
         res.render('profile', { userData: row ,courses: allCourses, page: 'profile'});
     });
 });
 
-// API สำหรับ Auto Save (เรียกใช้ผ่าน Fetch ในหน้าบ้าน)
 app.post('/update-profile', (req, res) => {
     if (!req.session.user) return res.json({ success: false });
 
@@ -1826,20 +1818,16 @@ app.post("/add-python-level",(req,res)=>{
     )
 
 })
-// หน้า Dashboard สำหรับ Admin
 app.get('/adddash', (req, res) => {
-    // เช็คสิทธิ์ Admin (ถ้ามี)
-    // if (!req.session.user || req.session.user.role !== 'admin') return res.redirect('/');
 
     const sql = `SELECT * FROM users`;
     db.all(sql, [], (err, rows) => {
         if (err) return res.send("Database Error");
 
         const usersWithStats = rows.map(user => {
-            // ดึงค่า level จาก DB (ถ้าไม่มีให้เป็น 0)
             const html = user.html_level || 0;
             const css = user.css_level || 0;
-            const js = user.java_level || 0; // ตามชื่อ field ใน DB ของคุณ
+            const js = user.java_level || 0;
             const c = user.c_level || 0;
             const python = user.python_level || 0;
 

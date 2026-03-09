@@ -11,13 +11,13 @@
 <div class="main">
   <div class="box">
 
-    <!-- TAB -->
+    
     <ul class="tabs">
       <li><a class="tab-link active" data-target="login">เข้าสู่ระบบ</a></li>
       <li><a class="tab-link" data-target="register">ลงทะเบียน</a></li>
     </ul>
 
-    <!-- LOGIN -->
+    
     <div class="form-container active" id="login">
       <form method="POST" action="/login">
 
@@ -29,7 +29,7 @@
         <div class="form-group">
           <label>รหัสผ่าน</label>
           <input type="password" name="password" required>
-          <!-- 🔴 เพิ่ม error ใต้ password -->
+          
           <div id="login-error" class="error-message"></div>
         </div>
 
@@ -44,7 +44,7 @@
       </div>
     </div>
 
-    <!-- REGISTER -->
+    
     <div class="form-container" id="register">
       <form method="POST" action="/register">
 
@@ -71,7 +71,7 @@
       </form>
     </div>
 
-    <!-- FORGOT -->
+    
     <div class="form-container" id="forgot">
       <form method="POST" action="/forgot">
 
@@ -100,7 +100,7 @@
 </div>
 
 <script>
-/* TAB SYSTEM (ของเดิมคุณ) */
+
 const tabs = document.querySelectorAll(".tab-link");
 const forms = document.querySelectorAll(".form-container");
 const switchLinks = document.querySelectorAll(".switch-link");
@@ -126,14 +126,14 @@ switchLinks.forEach(link => {
 });
 
 
-/* 🔥 เพิ่ม AJAX LOGIN (ไม่ลบของเดิม) */
+
 const loginForm = document.querySelector('#login form');
 const errorBox = document.getElementById('login-error');
 
 loginForm.addEventListener("submit", async function(e) {
-  e.preventDefault(); // ❗ ไม่ให้ reload หน้า
+  e.preventDefault(); 
 
-  errorBox.textContent = ""; // ล้าง error เก่า
+  errorBox.textContent = ""; 
 
   const formData = new FormData(loginForm);
   const data = new URLSearchParams(formData);
@@ -157,7 +157,7 @@ loginForm.addEventListener("submit", async function(e) {
   }
 });
 
-/* 🔥 AJAX FORGOT PASSWORD */
+
 const forgotForm = document.querySelector('#forgot form');
 const forgotErrorBox = document.getElementById('forgot-error');
 
@@ -180,7 +180,7 @@ forgotForm.addEventListener("submit", async function(e) {
     forgotErrorBox.style.color = "green";
     forgotErrorBox.textContent = result.message;
 
-    // เปลี่ยนกลับไปหน้า login อัตโนมัติ
+    
     setTimeout(() => {
       switchForm("login");
     }, 1500);
@@ -212,7 +212,7 @@ registerForm.addEventListener("submit", async function(e) {
     registerErrorBox.style.color = "green";
     registerErrorBox.textContent = result.message;
 
-    // กลับไปหน้า login หลัง 1.5 วิ
+    
     setTimeout(() => {
       switchForm("login");
     }, 1500);

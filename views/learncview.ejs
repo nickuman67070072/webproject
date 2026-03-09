@@ -13,7 +13,7 @@
 
 <div class="learn-container">
 
-    <!-- SIDEBAR -->
+    
     <div class="sidebar">
         <img src="/resource/c.png" class="sidebar-logo">
         <% lessons.forEach((l, index) => { %>
@@ -30,7 +30,7 @@
         <% }) %>
     </div>
 
-    <!-- CONTENT -->
+    
     <div class="content">
         <div class="lesson-content">
             <%
@@ -47,14 +47,14 @@
             <% }) %>
             <% if(!user || (user.role !== "premium" && user.role !== "admin")) { %>
 
-                <!-- 🔒 ล็อค -->
+                
                 <div class="btn-2 locked fade-up">
                     🔒 Premium Quiz
                 </div>
 
             <% } else { %>
 
-                <!-- ✅ เข้าได้ -->
+                
                 <a href="/startquizc/<%= lesson.id %>" class="btn-2 fade-up">
                     เริ่มทำแบบทดสอบ
                 </a>
@@ -82,13 +82,13 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // SIDEBAR LOGO
+    
     const logo = document.querySelector(".sidebar-logo");
     setTimeout(() => {
         logo.classList.add("show");
     }, 200);
 
-    // SIDEBAR ITEMS (stagger)
+    
     const items = document.querySelectorAll(".sidebar-item");
     items.forEach((item, index) => {
         setTimeout(() => {
@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 400 + (index * 120));
     });
 
-    // CONTENT BLOCKS (fade up)
+    
     const blocks = document.querySelectorAll(".content-block");
     blocks.forEach((block, index) => {
         setTimeout(() => {
@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 600 + (index * 150));
     });
 
-    // NEXT BUTTON
+    
     const nextBtn = document.querySelector(".next-btn");
     if(nextBtn){
         setTimeout(() => {
