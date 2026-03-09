@@ -449,19 +449,31 @@ app.post('/login', (req, res) => {
     const sql = `SELECT * FROM users WHERE username = ? AND password = ?`;
 
     db.get(sql, [username, password], (err, row) => {
+
         if (row) {
+
             req.session.user = {
                 id: row.id,
                 username: row.username,
                 role: row.role
             };
-            res.json({ success: true });
+
+            res.json({
+                success: true,
+                role: row.role
+            });
+
         } else {
-            res.json({ success: false, message: "Username หรือ Password ไม่ถูกต้อง" });
+
+            res.json({
+                success: false,
+                message: "Username หรือ Password ไม่ถูกต้อง"
+            });
+
         }
+
     });
 });
-
 /* ===== FORGOT PASSWORD ===== */
 app.post('/forgot', (req, res) => {
     const { username, newpassword } = req.body;
