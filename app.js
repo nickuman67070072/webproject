@@ -1536,7 +1536,7 @@ app.put("/update-python-lesson/:id", (req, res) => {
         }
     )
 })
-app.get('/startquiz/:lessonId', (req, res) => {
+app.get('/startquizhtml/:lessonId', (req, res) => {
 
     lessonDB.all(
         "SELECT * FROM quizzes WHERE lesson_id = ?",
