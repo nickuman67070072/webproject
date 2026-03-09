@@ -73,16 +73,11 @@ document.addEventListener("DOMContentLoaded", function(){
 let editor = document.getElementById("editor");
 let modal = document.getElementById("lessonModal");
 
-/* ===== เปิด / ปิด Modal ===== */
 window.openModal = function(){
 
     modal.style.display = "block";
-
-    // ล้างโหมดแก้ไข
     const form = document.getElementById("saveForm");
     delete form.dataset.editId;
-
-    // ล้างข้อมูลเก่า
     document.querySelector('input[name="title"]').value = "";
     document.getElementById("editor").innerHTML = "";
 }
@@ -122,13 +117,11 @@ window.createBlock = function(contentHTML, isEditable = false){
     return block;
 }
 
-/* ===== เพิ่มข้อความ ===== */
 window.addText = function(){
     let block = createBlock("พิมพ์ข้อความที่นี่...", true);
     editor.appendChild(block);
 }
 
-/* ===== จัดตำแหน่ง ===== */
 window.setAlign = function(btn, align){
     let block = btn.closest(".block");
 
@@ -137,12 +130,10 @@ window.setAlign = function(btn, align){
     block.classList.add("align-" + align);
 }
 
-/* ===== ลบ Block ===== */
 window.deleteBlock = function(btn){
     btn.closest(".block").remove();
 }
 
-/* ===== Drag Block ===== */
 function addDragEvents(element){
     element.addEventListener("dragstart", ()=>{
         element.classList.add("dragging");
@@ -182,7 +173,6 @@ function getDragAfterElement(container, y){
     }, { offset: Number.NEGATIVE_INFINITY }).element;
 }
 
-/* ===== Drop รูป ===== */
 editor.addEventListener("drop", function(e){
     e.preventDefault();
 
@@ -206,7 +196,6 @@ editor.addEventListener("drop", function(e){
     }
 });
 
-/* ===== Save ===== */
 window.saveContent = function() {
     const premium = document.getElementById("premiumLesson").checked ? 1 : 0
     const title = document.querySelector('input[name="title"]').value
@@ -304,16 +293,13 @@ function addLessonCard(id, title){
         <button class="delete-btn">❌</button>
     `
 
-    // กดที่ card = แก้ไข
     card.addEventListener("click", function(e){
 
-        // ถ้ากดปุ่มลบ ไม่ต้องเข้า edit
         if(e.target.classList.contains("delete-btn")) return
 
         editLesson(id)
     })
 
-    // ปุ่มลบ
     card.querySelector(".delete-btn")
         .addEventListener("click", function(){
             deleteLesson(id)
@@ -351,13 +337,11 @@ function editLesson(id){
         try {
             blocks = JSON.parse(data.row.content)
         } catch {
-            // รองรับ content แบบ HTML เก่า
             editor.innerHTML = data.row.content
             document.getElementById("saveForm").dataset.editId = id
             return
         }
 
-        // โหลด block เนื้อหา
         blocks.forEach(item => {
 
             let block = createBlock(item.content, true)
@@ -368,7 +352,6 @@ function editLesson(id){
             editor.appendChild(block)
         })
 
-        // โหลด quiz
         if(data.quizzes){
 
             data.quizzes.forEach(q => {

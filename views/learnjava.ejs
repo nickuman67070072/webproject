@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <title>เรียน HTML</title>
+    <title>เรียน Java</title>
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/learnview.css">
 </head>
@@ -18,10 +18,11 @@
 
     <div class="right-side">
 
-        <h1 class="course-title fade-up">พื้นฐานการเขียน JAVA</h1>
+        <h1 class="course-title fade-up">พื้นฐานการเขียน Java</h1>
         <p class="course-desc fade-up">
             เพิ่มความสามารถให้เว็บไซต์มีความโต้ตอบ (Interactive) เรียนรู้ตัวแปร เงื่อนไข Loop Function และการจัดการ DOM
         </p>
+
 
        <% lessons.forEach((lesson, index) => { %>
 
@@ -143,6 +144,33 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 });
+fetch("/completed/java")
+.then(res=>res.json())
+.then(done=>{
+
+    const cards = document.querySelectorAll(".lesson-card")
+
+    cards.forEach(card=>{
+
+        const link = card.getAttribute("href")
+
+        if(!link) return
+
+        const id = parseInt(link.split("/").pop())
+
+        if(done.includes(id)){
+
+            const arrow = card.querySelector(".arrow")
+
+            arrow.innerHTML = "✔"
+
+            arrow.style.color = "#2ecc71"
+
+        }
+
+    })
+
+})
 </script>
 </body>
 </html>

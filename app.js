@@ -458,6 +458,7 @@ app.post('/login', (req, res) => {
     db.get(sql, [username, password], (err, row) => {
         if (row) {
             req.session.user = {
+                id: row.id,
                 username: row.username,
                 role: row.role
             };
@@ -1858,6 +1859,57 @@ app.get('/adddash', (req, res) => {
         });
     });
 });
+app.post("/complete-lesson", (req,res)=>{
+
+    if(!req.session.user){
+        return res.sendStatus(401)
+    }
+
+    const {course, lessonId} = req.body
+
+    db.run(
+        `INSERT INTO lesson_complete (username, course, lesson_id)
+         VALUES (?,?,?)`,
+        [req.session.user.username, course, lessonId],
+        (err)=>{
+            if(err){
+                console.log(err)
+                return res.sendStatus(500)
+            }
+            res.sendStatus(200)
+        }
+    )
+})
+app.get("/completed/:course",(req,res)=>{
+
+    if(!req.session.user){
+        return res.json([])
+    }
+
+    db.all(
+        `SELECT lesson_id FROM lesson_complete 
+         WHERE username=? AND course=?`,
+        [req.session.user.username, req.params.course],
+        (err,rows)=>{
+
+            if(err) return res.json([])
+
+            res.json(rows.map(r=>r.lesson_id))
+        }
+    )
+})
+app.get("/lesson-progress/:course",(req,res)=>{
+
+    if(!req.session.user) return res.json({completed:[]})
+
+    const userId = req.session.user.id
+    const course = req.params.course
+
+    const completed = lessonProgress[userId]?.[course] || []
+
+    res.json({completed})
+
+})
 /* =========================
    START SERVER
 ========================= */

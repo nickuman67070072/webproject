@@ -39,7 +39,7 @@
 </div>
 <script>
 
-const quizzes = <%- JSON.stringify(quizzes) %>;
+const quizzes = <%- JSON.stringify(quizzes) %>
 
 let current = 0
 let score = 0
@@ -59,40 +59,45 @@ function loadQuestion(){
     }else{
         img.style.display = "none"
     }
+
     document.getElementById("progress").innerText =
     `ข้อที่ ${current+1} / ${quizzes.length}`
 
-    const progressPercent = ((current+1)/quizzes.length) * 100
+    const progressPercent = ((current+1)/quizzes.length)*100
     document.getElementById("progress-bar").style.width = progressPercent + "%"
 
-    const options = JSON.parse(q.options)
+
+    const options = typeof q.options === "string"
+    ? JSON.parse(q.options)
+    : q.options
+
 
     const optionsDiv = document.getElementById("options")
     optionsDiv.innerHTML = ""
 
-    options.forEach((opt, index)=>{
+    options.forEach((opt,index)=>{
 
-        const btn = document.createElement("button")
-        btn.className = "option"
-        btn.innerText = opt
+    const btn = document.createElement("button")
+    btn.className = "option"
+    btn.innerText = opt
 
-        if(answers[q.id] === index){
-            btn.classList.add("selected")
-        }
+    if(answers[q.id] === index){
+    btn.classList.add("selected")
+    }
 
-        btn.onclick = ()=>{
+    btn.onclick = ()=>{
 
-            answers[q.id] = index
+    answers[q.id] = index
 
-            document.querySelectorAll(".option").forEach(b=>{
-                b.classList.remove("selected")
-            })
+    document.querySelectorAll(".option").forEach(b=>{
+    b.classList.remove("selected")
+    })
 
-            btn.classList.add("selected")
+    btn.classList.add("selected")
 
-        }
+    }
 
-        optionsDiv.appendChild(btn)
+    optionsDiv.appendChild(btn)
 
     })
 
@@ -100,45 +105,59 @@ function loadQuestion(){
 
 }
 
+
+
 document.getElementById("nextbtn").onclick = ()=>{
 
-    if(answers[quizzes[current].id] === undefined){
+    const currentQuiz = quizzes[current]
+
+    if(answers[currentQuiz.id] === undefined){
         alert("Please select an answer")
         return
     }
-    
-    if(current === quizzes.length -1){
-        score = 0 
-        
+
+    if(current === quizzes.length - 1){
+        score = 0
         quizzes.forEach(q=>{
             if(answers[q.id] === q.correct_answer){
-                score++
-            }
+            score++
+        }
+    })
+
+    const percent = score / quizzes.length
+    const passed = percent >= 0.7
+    if(passed){
+        fetch("/add-html-level",{
+        method:"POST"
         })
 
-        const percent = score / quizzes.length
-        const passed = percent >= 0.7
-        if(passed){
-            fetch("/add-html-level",{
-            method:"POST"
+    fetch("/complete-lesson",{
+        method:"POST",
+        headers:{
+        "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+        course:"html",
+        lessonId:<%= lesson.id %>
+            })
             })
         }
         document.querySelector(".quiz-card").innerHTML =
         `<div class="score-page">
 
-            <h2 class="${passed ? "pass-text" : "fail-text"}">
-                ${passed ? "คุณผ่าน" : "ยังไม่ผ่าน"}</h2>
+            <h2 class="${passed ? "pass-text":"fail-text"}">
+                ${passed ? "คุณผ่าน":"ยังไม่ผ่าน"}</h2>
 
             <div class="trophy-circle">
-                <img src="/resource/trophy.png" class="trophy ${passed ? "pass" : "fail"}">
+                <img src="/resource/trophy.png" class="trophy ${passed ? "pass":"fail"}">
             </div>
 
             <p class="score-label">คุณทำคะแนนได้</p>
-
+            
             <h1 class="score-number">${score}/${quizzes.length}</h1>
-
-            <button class="btn" onclick="location.href='/learnhtml'">กลับไปหน้าคอร์สเรียน</button>
-        </div>`;
+            
+            <button class="btn" onclick="location.href='/learnhtml'">กลับไปหน้าคอร์ส</button>
+        </div>`
 
         return
     }

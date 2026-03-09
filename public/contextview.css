@@ -7,7 +7,6 @@ html, body {
     height: 100vh;
 }
 
-/* ===== SIDEBAR ===== */
 .sidebar {
     width: 280px;
     background: #f3f3f3;
@@ -44,7 +43,6 @@ html, body {
     font-weight: bold;
 }
 
-/* ===== CONTENT ===== */
 .content {
     flex: 1;
     padding: 60px;
@@ -67,7 +65,6 @@ html, body {
     border-radius: 8px;
     text-decoration: none;
 }
-/* ===== GLOBAL ANIMATION BASE ===== */
 
 .fade-up {
     opacity: 0;
@@ -79,8 +76,6 @@ html, body {
     transform: translateY(0);
     transition: all 0.7s cubic-bezier(.22,1,.36,1);
 }
-
-/* ===== SIDEBAR LOGO ===== */
 
 .sidebar-logo {
     width: 70px;
@@ -95,8 +90,6 @@ html, body {
     transition: all 0.8s cubic-bezier(.22,1,.36,1);
 }
 
-/* ===== SIDEBAR ITEMS ===== */
-
 .sidebar-item {
     opacity: 0;
     transform: translateX(-20px);
@@ -107,8 +100,6 @@ html, body {
     transform: translateX(0);
     transition: all 0.6s cubic-bezier(.22,1,.36,1);
 }
-
-/* ===== NEXT BUTTON ===== */
 
 .next-btn {
     position: fixed;
@@ -129,4 +120,9 @@ html, body {
     opacity: 1;
     transform: translateY(0);
     transition: all 0.6s cubic-bezier(.22,1,.36,1);
+}
+.lesson-check{
+margin-left:auto;
+color:#22c55e;
+font-weight:bold;
 }

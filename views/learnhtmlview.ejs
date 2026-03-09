@@ -25,6 +25,7 @@
                 </span>
 
                 <span class="title"><%= l.title %></span>
+                <span class="lesson-check" id="check-<%= l.id %>"></span>
             </a>
         <% }) %>
     </div>
@@ -54,7 +55,7 @@
             <% } else { %>
 
                 <!-- ✅ เข้าได้ -->
-                <a href="/startquiz/<%= lesson.id %>" class="btn-2 fade-up">
+                <a href="/startquizhtml/<%= lesson.id %>" class="btn-2 fade-up">
                     เริ่มทำแบบทดสอบ
                 </a>
 
@@ -117,7 +118,32 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 800 + (blocks.length * 120));
     }
 });
+if("<%= user?.role %>" === "free"){
 
+fetch("/complete-lesson",{
+    method:"POST",
+    headers:{
+        "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+        course:"html",
+        lessonId:"<%= lesson.id %>"
+    })
+})
+
+}
+fetch("/completed/html")
+.then(res=>res.json())
+.then(data=>{
+
+    data.forEach(id=>{
+        const el = document.getElementById("check-"+id)
+        if(el){
+            el.innerHTML="✔"
+        }
+    })
+
+})
 </script>
 </body>
 </html>

@@ -8,7 +8,6 @@ html, body {
     height: 100vh;
 }
 
-/* LEFT SIDE */
 .left-side {
     width: 40%;
     display: flex;
@@ -17,13 +16,12 @@ html, body {
     background: #F9F8FA;
 }
 
-/* RIGHT SIDE */
 .right-side {
     width: 60%;
     padding: 90px;
     overflow-y: auto;
     height: 100vh;
-    box-sizing: border-box;  /* 👈 เพิ่มอันนี้ */
+    box-sizing: border-box;
 }
 
 .course-title {
@@ -36,7 +34,6 @@ html, body {
     margin-bottom: 40px;
 }
 
-/* LESSON CARD */
 .lesson-card {
     display: flex;
     justify-content: space-between;
@@ -48,8 +45,8 @@ html, body {
     margin-bottom: 15px;
     border-radius: 10px;
     transition: 0.2s;
-    text-decoration: none;   /* 👈 สำคัญ */
-    color: black;            /* 👈 สำคัญ */
+    text-decoration: none;
+    color: black;
     opacity: 0;
     transform: translateX(40px);
 }
@@ -63,14 +60,13 @@ html, body {
     width: 250px;
     opacity: 0;
     filter: blur(6px);
-    transform: translateY(-50px); /* ปรับตัวเลขตามต้องการ */
+    transform: translateY(-50px);
 }
 .lesson-card:hover {
     background: #ffe9d6;
     transform: translateX(-8px);
 }
 
-/* LEFT PART */
 .lesson-left {
     display: flex;
     align-items: center;
@@ -89,7 +85,6 @@ html, body {
     font-weight: bold;
 }
 
-/* RIGHT PART */
 .lesson-right {
     display: flex;
     align-items: center;
