@@ -13,67 +13,98 @@
 <div class="courses-wrapper">
 
     <div class="left-side">
-        <img src="/resource/html.png" class="html-logo">
+        <img src="/resource/css.png" class="html-logo">
     </div>
 
     <div class="right-side">
 
         <h1 class="course-title fade-up">พื้นฐานการเขียน CSS</h1>
         <p class="course-desc fade-up">
-            เรียนรู้โครงสร้างพื้นฐานของเว็บไซต์ เข้าใจการใช้แท็ก การจัดวางเนื้อหา รูปภาพ ลิงก์ และฟอร์ม
-            เหมาะสำหรับผู้เริ่มต้นที่อยากสร้างหน้าเว็บของตัวเองตั้งแต่ศูนย์
+            เรียนรู้การออกแบบและตกแต่ง
+            เว็บไซต์ให้สวยงามด้วย CSS เข้าใจเรื่องสี ฟอนต์ Layout (Flexbox / Grid) และ Responsive Design
         </p>
 
-        <% lessons.forEach((lesson, index) => { %>
+       <% lessons.forEach((lesson, index) => { %>
 
-            <a href="/learncssview/<%= lesson.id %>" class="lesson-card">
-                        
-                <div class="lesson-left">
-                    <span class="lesson-number">
-                        <%= String(index + 1).padStart(2, '0') %>
-                    </span>
+        <% if (lesson.premium == 1 && (!user || (user.role !== "premium" && user.role !== "admin"))) { %>
+
+        
+        <div class="lesson-card locked">
                     
-                    <span class="lesson-title">
-                        <%= lesson.title %>
-                    </span>
-                </div>
+            <div class="lesson-left">
+                <span class="lesson-number">
+                    <%= String(index + 1).padStart(2, '0') %>
+                </span>
+                
+                <span class="lesson-title">
+                    <%= lesson.title %>
+                    <span class="premium-badge">🔒 Premium</span>
+                </span>
+            </div>
 
-                <div class="lesson-right">
-                    <div class="progress-bar">
-                        <div class="progress" style="width: <%= lesson.progress || 0 %>%"></div>
-                    </div>
-                    <span class="arrow">›</span>
-                </div>
+            <div class="lesson-right">
+                <span class="arrow">🔒</span>
+            </div>
 
-            </a>
+        </div>
+
+        <% } else { %>
+
+        
+        <a href="/learncssview/<%= lesson.id %>" class="lesson-card">
+                    
+            <div class="lesson-left">
+                <span class="lesson-number">
+                    <%= String(index + 1).padStart(2, '0') %>
+                </span>
+                
+                <span class="lesson-title">
+                    <%= lesson.title %>
+
+                    <% if (lesson.premium == 1) { %>
+                        <span class="premium-badge">🔒 Premium</span>
+                    <% } %>
+
+                </span>
+            </div>
+
+            <div class="lesson-right">
+                <div class="progress-bar">
+                    <div class="progress" style="width: <%= lesson.progress || 0 %>%"></div>
+                </div>
+                <span class="arrow">›</span>
+            </div>
+
+        </a>
+
+        <% } %>
 
         <% }) %>
-
     </div>
     
 </div>
 <script>
 document.addEventListener("DOMContentLoaded", function(){
 
-    // โลโก้ซ้าย (fade อย่างเดียว)
+    
     const logo = document.querySelector(".html-logo")
     setTimeout(() => {
         logo.classList.add("animate-logo")
     }, 100)
 
-    // หัวข้อ
+    
     const title = document.querySelector(".course-title")
     setTimeout(() => {
         title.classList.add("animate-down")
     }, 300)
 
-    // คำอธิบาย
+    
     const desc = document.querySelector(".course-desc")
     setTimeout(() => {
         desc.classList.add("animate-down")
     }, 500)
 
-    // Lesson cards
+    
     const cards = document.querySelectorAll(".lesson-card")
     cards.forEach((card, index) => {
         setTimeout(() => {
@@ -90,13 +121,13 @@ document.addEventListener("DOMContentLoaded", function(){
 });
 document.addEventListener("DOMContentLoaded", () => {
 
-    // LOGO
+    
     const logo = document.querySelector(".html-logo");
     setTimeout(() => {
         logo.classList.add("show");
     }, 200);
 
-    // TITLE + DESC
+    
     const texts = document.querySelectorAll(".fade-up");
     texts.forEach((el, index) => {
         setTimeout(() => {
@@ -104,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 400 + (index * 200));
     });
 
-    // LESSON CARDS (stagger effect)
+    
     const lessons = document.querySelectorAll(".lesson-card");
     lessons.forEach((card, index) => {
         setTimeout(() => {
@@ -113,6 +144,33 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 });
+fetch("/completed/css")
+.then(res=>res.json())
+.then(done=>{
+
+    const cards = document.querySelectorAll(".lesson-card")
+
+    cards.forEach(card=>{
+
+        const link = card.getAttribute("href")
+
+        if(!link) return
+
+        const id = parseInt(link.split("/").pop())
+
+        if(done.includes(id)){
+
+            const arrow = card.querySelector(".arrow")
+
+            arrow.innerHTML = "✔"
+
+            arrow.style.color = "#2ecc71"
+
+        }
+
+    })
+
+})
 </script>
 </body>
 </html>

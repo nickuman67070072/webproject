@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - คะแนนรวม</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="dash.css">
+</head>
+<body class="admin-body">
+    <%- include("nav") %>
+
+    <div class="dashboard-card">
+        <div class="header-section">
+            <h1></i> ระบบจัดการคะแนนรวม</h1>
+            <div class="stats-summary">
+                <span>จำนวนนักเรียนทั้งหมด: <strong><%= users.length %></strong> คน</span>
+            </div>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>นักเรียน</th>
+                    <th>อีเมล / Username</th>
+                    <th>ความก้าวหน้า (รวม 5 วิชา)</th>
+                    <th>คะแนน (500)</th>
+                    <th>ผลรวม (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% users.forEach(user => { %>
+                <tr>
+                    <td>
+                        <div class="user-profile">
+                            <img src="<%= user.profile_img || 'https://www.w3schools.com/howto/img_avatar.png' %>" class="user-avatar">
+                            <div>
+                                <div style="font-weight: 600;"><%= user.firstname || 'Unset' %> <%= user.lastname || '' %></div>
+                                <small style="color: #999;">ID: #<%= user.username.split('@')[0] %></small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><%= user.username %></td>
+                    <td>
+                        <div class="progress-wrapper">
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: <%= user.totalPercent %>%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="score-box"><%= user.totalScore %></span></td>
+                    <td><span class="percent-text"><%= user.totalPercent %>%</span></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

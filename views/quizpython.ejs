@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/quiz.css">
+    <link rel="stylesheet" href="/learn.css">
+</head>
+<body>
+    <div class="quiz-container">
+
+    <div class="quiz-card card">
+
+        <div class="quiz-progress">
+        <p id="progress"></p>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress-bar"></div>
+        </div>
+
+        <img id="quiz-image" class="quiz-image" alt="quiz image">
+    </div>
+
+    <h3 class="question" id="question"></h3>
+
+    <div class="options" id="options"></div>
+
+    <div class="buttons">
+
+        <button id="backbtn" class="btn">ย้อนกลับ</button>
+
+        <button id="nextbtn" class="btn">ถัดไป</button>
+
+        </div>
+    </div>
+
+</div>
+<script>
+
+const quizzes = <%- JSON.stringify(quizzes) %>
+
+let current = 0
+let score = 0
+let answers = {}
+
+function loadQuestion(){
+
+    const q = quizzes[current]
+
+    document.getElementById("question").innerText = q.question
+
+    const img = document.getElementById("quiz-image")
+
+    if(q.image){
+        img.src = q.image
+        img.style.display = "block"
+    }else{
+        img.style.display = "none"
+    }
+
+    document.getElementById("progress").innerText =
+    `ข้อที่ ${current+1} / ${quizzes.length}`
+
+    const progressPercent = ((current+1)/quizzes.length)*100
+    document.getElementById("progress-bar").style.width = progressPercent + "%"
+
+
+    const options = typeof q.options === "string"
+    ? JSON.parse(q.options)
+    : q.options
+
+
+    const optionsDiv = document.getElementById("options")
+    optionsDiv.innerHTML = ""
+
+    options.forEach((opt,index)=>{
+
+    const btn = document.createElement("button")
+    btn.className = "option"
+    btn.innerText = opt
+
+    if(answers[q.id] === index){
+    btn.classList.add("selected")
+    }
+
+    btn.onclick = ()=>{
+
+    answers[q.id] = index
+
+    document.querySelectorAll(".option").forEach(b=>{
+    b.classList.remove("selected")
+    })
+
+    btn.classList.add("selected")
+
+    }
+
+    optionsDiv.appendChild(btn)
+
+    })
+
+    document.getElementById("backbtn").disabled = current === 0
+
+}
+
+
+
+document.getElementById("nextbtn").onclick = ()=>{
+
+    const currentQuiz = quizzes[current]
+
+    if(answers[currentQuiz.id] === undefined){
+        alert("Please select an answer")
+        return
+    }
+
+    if(current === quizzes.length - 1){
+        score = 0
+        quizzes.forEach(q=>{
+            if(answers[q.id] === q.correct_answer){
+            score++
+        }
+    })
+
+    const percent = score / quizzes.length
+    const passed = percent >= 0.7
+    if(passed){
+        fetch("/add-python-level",{
+        method:"POST"
+        })
+
+    fetch("/complete-lesson",{
+        method:"POST",
+        headers:{
+        "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+        course:"python",
+        lessonId:<%= lessonId %>
+            })
+            })
+        }
+        document.querySelector(".quiz-card").innerHTML =
+        `<div class="score-page">
+
+            <h2 class="${passed ? "pass-text":"fail-text"}">
+                ${passed ? "คุณผ่าน":"ยังไม่ผ่าน"}</h2>
+
+            <div class="trophy-circle">
+                <img src="/resource/trophy.png" class="trophy ${passed ? "pass":"fail"}">
+            </div>
+
+            <p class="score-label">คุณทำคะแนนได้</p>
+            
+            <h1 class="score-number">${score}/${quizzes.length}</h1>
+            
+            <button class="btn" onclick="location.href='/learnpython'">กลับไปหน้าคอร์ส</button>
+        </div>`
+
+        return
+    }
+    current++
+
+    if(current === quizzes.length - 1){
+        document.getElementById("nextbtn").innerText = "ส่ง"
+    }else{
+        document.getElementById("nextbtn").innerText = "ถัดไป"
+    }
+
+    loadQuestion()
+
+}
+
+document.getElementById("backbtn").onclick = ()=>{
+
+    if(current > 0){
+        current--
+        loadQuestion()
+    }
+
+}
+
+loadQuestion()
+
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>เรียน Python</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/learnview.css">
+</head>
+<body>
+
+<%- include("nav") %>
+
+<div class="courses-wrapper">
+
+    <div class="left-side">
+        <img src="/resource/python.png" class="html-logo">
+    </div>
+
+    <div class="right-side">
+
+        <h1 class="course-title fade-up">พื้นฐานการเขียน Python</h1>
+        <p class="course-desc fade-up">
+            เริ่มต้นเขียนโปรแกรมด้วยภาษาที่อ่านง่ายและเป็นที่นิยม เรียนรู้ตัวแปร เงื่อนไข Loop ฟังก์ชัน และแนวคิดการแก้ปัญหาเชิงโปรแกรม
+        </p>
+
+
+       <% lessons.forEach((lesson, index) => { %>
+
+        <% if (lesson.premium == 1 && (!user || (user.role !== "premium" && user.role !== "admin"))) { %>
+
+        
+        <div class="lesson-card locked">
+                    
+            <div class="lesson-left">
+                <span class="lesson-number">
+                    <%= String(index + 1).padStart(2, '0') %>
+                </span>
+                
+                <span class="lesson-title">
+                    <%= lesson.title %>
+                    <span class="premium-badge">🔒 Premium</span>
+                </span>
+            </div>
+
+            <div class="lesson-right">
+                <span class="arrow">🔒</span>
+            </div>
+
+        </div>
+
+        <% } else { %>
+
+        
+        <a href="/learnpythonview/<%= lesson.id %>" class="lesson-card">
+                    
+            <div class="lesson-left">
+                <span class="lesson-number">
+                    <%= String(index + 1).padStart(2, '0') %>
+                </span>
+                
+                <span class="lesson-title">
+                    <%= lesson.title %>
+
+                    <% if (lesson.premium == 1) { %>
+                        <span class="premium-badge">🔒 Premium</span>
+                    <% } %>
+
+                </span>
+            </div>
+
+            <div class="lesson-right">
+                <div class="progress-bar">
+                    <div class="progress" style="width: <%= lesson.progress || 0 %>%"></div>
+                </div>
+                <span class="arrow">›</span>
+            </div>
+
+        </a>
+
+        <% } %>
+
+        <% }) %>
+    </div>
+    
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    
+    const logo = document.querySelector(".html-logo")
+    setTimeout(() => {
+        logo.classList.add("animate-logo")
+    }, 100)
+
+    
+    const title = document.querySelector(".course-title")
+    setTimeout(() => {
+        title.classList.add("animate-down")
+    }, 300)
+
+    
+    const desc = document.querySelector(".course-desc")
+    setTimeout(() => {
+        desc.classList.add("animate-down")
+    }, 500)
+
+    
+    const cards = document.querySelectorAll(".lesson-card")
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.classList.add("show")
+        }, 700 + (index * 90))
+    })
+
+})
+document.addEventListener("DOMContentLoaded", function(){
+    const logo = document.querySelector(".html-logo");
+    setTimeout(() => {
+        logo.classList.add("animate-logo");
+    }, 200);
+});
+document.addEventListener("DOMContentLoaded", () => {
+
+    
+    const logo = document.querySelector(".html-logo");
+    setTimeout(() => {
+        logo.classList.add("show");
+    }, 200);
+
+    
+    const texts = document.querySelectorAll(".fade-up");
+    texts.forEach((el, index) => {
+        setTimeout(() => {
+            el.classList.add("show");
+        }, 400 + (index * 200));
+    });
+
+    
+    const lessons = document.querySelectorAll(".lesson-card");
+    lessons.forEach((card, index) => {
+        setTimeout(() => {
+            card.classList.add("show");
+        }, 800 + (index * 200));
+    });
+
+});
+fetch("/completed/python")
+.then(res=>res.json())
+.then(done=>{
+
+    const cards = document.querySelectorAll(".lesson-card")
+
+    cards.forEach(card=>{
+
+        const link = card.getAttribute("href")
+
+        if(!link) return
+
+        const id = parseInt(link.split("/").pop())
+
+        if(done.includes(id)){
+
+            const arrow = card.querySelector(".arrow")
+
+            arrow.innerHTML = "✔"
+
+            arrow.style.color = "#2ecc71"
+
+        }
+
+    })
+
+})
+</script>
+</body>
+</html>

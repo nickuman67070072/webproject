@@ -10,11 +10,9 @@
 <body>
     <%- include("nav") %>
      <div class="container">
-        <!-- ปุ่มเพิ่ม -->
         <div class="upload-card" onclick="openModal()">
             <div class="circle">+</div>
         </div>
-        <!-- รายการบทเรียน -->
         <div id="lessonList"></div>
     </div>
 <div id="lessonModal" class="modal">
@@ -30,7 +28,10 @@
                      placeholder="ชื่อบทเรียน..." 
                      required 
                      style="width:100%; padding:8px; margin-top:10px;">
-              
+                <label style="display:block;margin-top:10px;">
+                    <input type="checkbox" id="premiumLesson">
+                    Premium Lesson
+                </label>
               <button type="button" onclick="addText()">+ เพิ่มข้อความ</button>
               <br>
               <button type="button" onclick="addQuiz()">+ เพิ่มแบบฝึกหัด</button>
@@ -70,16 +71,16 @@ document.addEventListener("DOMContentLoaded", function(){
 let editor = document.getElementById("editor");
 let modal = document.getElementById("lessonModal");
 
-/* ===== เปิด / ปิด Modal ===== */
+
 window.openModal = function(){
 
     modal.style.display = "block";
 
-    // ล้างโหมดแก้ไข
+    
     const form = document.getElementById("saveForm");
     delete form.dataset.editId;
 
-    // ล้างข้อมูลเก่า
+    
     document.querySelector('input[name="title"]').value = "";
     document.getElementById("editor").innerHTML = "";
 }
@@ -119,13 +120,13 @@ window.createBlock = function(contentHTML, isEditable = false){
     return block;
 }
 
-/* ===== เพิ่มข้อความ ===== */
+
 window.addText = function(){
     let block = createBlock("พิมพ์ข้อความที่นี่...", true);
     editor.appendChild(block);
 }
 
-/* ===== จัดตำแหน่ง ===== */
+
 window.setAlign = function(btn, align){
     let block = btn.closest(".block");
 
@@ -134,12 +135,12 @@ window.setAlign = function(btn, align){
     block.classList.add("align-" + align);
 }
 
-/* ===== ลบ Block ===== */
+
 window.deleteBlock = function(btn){
     btn.closest(".block").remove();
 }
 
-/* ===== Drag Block ===== */
+
 function addDragEvents(element){
     element.addEventListener("dragstart", ()=>{
         element.classList.add("dragging");
@@ -179,7 +180,7 @@ function getDragAfterElement(container, y){
     }, { offset: Number.NEGATIVE_INFINITY }).element;
 }
 
-/* ===== Drop รูป ===== */
+
 editor.addEventListener("drop", function(e){
     e.preventDefault();
 
@@ -203,9 +204,9 @@ editor.addEventListener("drop", function(e){
     }
 });
 
-/* ===== Save ===== */
-window.saveContent = function() {
 
+window.saveContent = function() {
+    const premium = document.getElementById("premiumLesson").checked ? 1 : 0
     const title = document.querySelector('input[name="title"]').value
     const editId = document.getElementById("saveForm").dataset.editId
 
@@ -222,7 +223,6 @@ window.saveContent = function() {
     blocks.forEach(block => {
 
         const quizBlock = block.querySelector(".quiz-block")
-        const content = block.querySelector(".block-content").innerHTML
         let align = "left"
         if(block.classList.contains("align-center")) align = "center"
         if(block.classList.contains("align-right")) align = "right"
@@ -240,6 +240,7 @@ window.saveContent = function() {
 
             const imageElement = quizBlock.querySelector(".quiz-image-preview img")
             const image = imageElement ? imageElement.src : null
+            const previewImg = quizBlock.querySelector(".quiz-image-preview img")
 
             quizArray.push({
                 id: quizBlock.dataset.id || null,
@@ -269,7 +270,8 @@ window.saveContent = function() {
         body: JSON.stringify({
             title,
             content: JSON.stringify(contentArray),
-            quizzes: quizArray
+            quizzes: quizArray,
+            premium
         })
     })
     .then(res => res.json())
@@ -300,16 +302,16 @@ function addLessonCard(id, title){
         <button class="delete-btn">❌</button>
     `
 
-    // กดที่ card = แก้ไข
+    
     card.addEventListener("click", function(e){
 
-        // ถ้ากดปุ่มลบ ไม่ต้องเข้า edit
+        
         if(e.target.classList.contains("delete-btn")) return
 
         editLesson(id)
     })
 
-    // ปุ่มลบ
+    
     card.querySelector(".delete-btn")
         .addEventListener("click", function(){
             deleteLesson(id)
@@ -334,9 +336,12 @@ function editLesson(id){
     fetch("/lesson/" + id)
     .then(res => res.json())
     .then(data => {
+
         openModal()
+
         document.querySelector('input[name="title"]').value = data.row.title
-        const editor = document.getElementById("editor")
+        document.getElementById("premiumLesson").checked = data.row.premium == 1
+
         editor.innerHTML = ""
 
         let blocks = []
@@ -344,12 +349,13 @@ function editLesson(id){
         try {
             blocks = JSON.parse(data.row.content)
         } catch {
-            // ถ้าเป็น HTML เก่า
+            
             editor.innerHTML = data.row.content
             document.getElementById("saveForm").dataset.editId = id
             return
         }
 
+        
         blocks.forEach(item => {
 
             let block = createBlock(item.content, true)
@@ -360,25 +366,40 @@ function editLesson(id){
             editor.appendChild(block)
         })
 
-         if(data.quizzes){
+        
+        if(data.quizzes){
 
             data.quizzes.forEach(q => {
+
+                let options = []
+
+                try{
+                    options = JSON.parse(q.options)
+                }catch{
+                    options = ["","","",""]
+                }
 
                 const quizHTML = `
                 <div class="quiz-block" data-id="${q.id}">
 
                     <input type="text" class="quiz-question" value="${q.question}" />
                     <br>
+
                     <label>รูปคำถาม:</label>
                     <input type="file" class="quiz-image-input" accept="image/*" />
+
                     <div class="quiz-image-preview">
                         ${q.image ? `<img src="${q.image}" class="quiz-image" style="max-width:10%;">` : ""}
                     </div>
+
                     <hr>
-                    ${JSON.parse(q.options).map((opt,i)=>`
+
+                    ${options.map(opt => `
                         <input type="text" class="quiz-option" value="${opt}" />
                     `).join("")}
+
                     <br>
+
                     <label>ตัวเลือกที่ถูกต้อง:</label>
                     <select class="quiz-correct">
                         <option value="0" ${q.correct_answer==0?"selected":""}>ข้อ 1</option>
@@ -386,18 +407,39 @@ function editLesson(id){
                         <option value="2" ${q.correct_answer==2?"selected":""}>ข้อ 3</option>
                         <option value="3" ${q.correct_answer==3?"selected":""}>ข้อ 4</option>
                     </select>
-                </div>`
+
+                </div>
+                `
 
                 let block = createBlock(quizHTML, false)
                 editor.appendChild(block)
+                const input = block.querySelector(".quiz-image-input")
+            const preview = block.querySelector(".quiz-image-preview")
+
+            input.addEventListener("change", function(){
+
+                const file = this.files[0]
+                if(!file) return
+
+                const reader = new FileReader()
+
+                reader.onload = function(e){
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" 
+                            class="quiz-image"
+                            style="max-width:10%; margin-top:10px;">
+                    `
+                }
+
+                reader.readAsDataURL(file)
+            })
             })
         }
 
-
         document.getElementById("saveForm").dataset.editId = id
+
     })
 }
-
 window.addQuiz = function(){
 
     const quizHTML = `
@@ -405,15 +447,21 @@ window.addQuiz = function(){
 
             <input type="text" class="quiz-question" placeholder="คำถาม..." />
             <br>
+
             <label>รูปคำถาม:</label>
             <input type="file" class="quiz-image-input" accept="image/*" />
+
             <div class="quiz-image-preview"></div>
+
             <hr>
+
             <input type="text" class="quiz-option" placeholder="ตัวเลือก 1" />
             <input type="text" class="quiz-option" placeholder="ตัวเลือก 2" />
             <input type="text" class="quiz-option" placeholder="ตัวเลือก 3" />
             <input type="text" class="quiz-option" placeholder="ตัวเลือก 4" />
+
             <br>
+
             <label>ตัวเลือกที่ถูกต้อง:</label>
             <select class="quiz-correct">
                 <option value="0">ข้อ 1</option>
@@ -421,6 +469,7 @@ window.addQuiz = function(){
                 <option value="2">ข้อ 3</option>
                 <option value="3">ข้อ 4</option>
             </select>
+
         </div>`
 
     let block = createBlock(quizHTML, false)

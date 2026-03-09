@@ -1,81 +1,130 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ใบประกาศนียบัตร - <%= course %></title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ใบประกาศนียบัตร - <%= course %></title>
 
-        body {
-            background: #f0f0f0;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            font-family: 'Sarabun', sans-serif;
-        }
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
 
-        .certificate-container {
-            width: 1000px; /* ปรับขนาดตามความกว้างของรูปใบเซอร์คุณ */
-            position: relative;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            background: white;
-            line-height: 0;
-        }
+body{
+    background:#f0f0f0;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    font-family:'Sarabun',sans-serif;
+}
 
-        .certificate-container img {
-            width: 100%;
-            height: auto;
-        }
+.certificate-container{
+    width:1000px;
+    position:relative;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    background:white;
+    line-height:0;
+}
 
-        .name-overlay {
-            position: absolute;
-            top: 34%; /* ปรับตัวเลขนี้ (ขึ้น/ลง) เพื่อให้ชื่อตรงช่องในรูป */
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 80%;
-            text-align: center;
-            line-height: 1.2;
-        }
+.certificate-container img{
+    width:100%;
+    height:auto;
+}
 
-        .name-overlay h1 {
-            margin: 0;
-            font-size: 42px; /* ขนาดชื่อผู้ใช้ */
-            color: #1a4d8a; /* สีตัวอักษร */
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-        }
+.name-overlay{
+    position:absolute;
+    top:34%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:80%;
+    text-align:center;
+    line-height:1.2;
+}
 
-        /* สำหรับปุ่มสั่งพิมพ์ (ถ้าต้องการ) */
-        @media print {
-            .no-print { display: none; }
-            body { background: white; }
-            .certificate-container { box-shadow: none; }
-        }
-    </style>
+.name-overlay h1{
+    margin:0;
+    font-size:42px;
+    color:#1a4d8a;
+    text-shadow:1px 1px 2px rgba(0,0,0,0.1);
+}
+
+.download-btn{
+    margin-top:25px;
+    padding:12px 30px;
+    font-size:16px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.download-btn:hover{
+    background:#1d4ed8;
+}
+
+@media print{
+    .no-print{
+        display:none;
+    }
+
+    body{
+        background:white;
+    }
+
+    .certificate-container{
+        box-shadow:none;
+    }
+}
+</style>
 </head>
+
 <body>
 
-    <%
-        let bg = "";
-        // ตรวจสอบชื่อคอร์สภาษาไทยที่ส่งมาจาก profile.ejs
-        if(course.includes("HTML")) bg = "/resource/cerhtml.png";
-        else if(course.includes("CSS")) bg = "/resource/cercss.png";
-        else if(course.includes("Javascript")) bg = "/resource/cerjava.png";
-        else if(course.includes("C")) bg = "/resource/cerc.png";
-        else if(course.includes("Python")) bg = "/resource/cerpython.png";
-        else bg = "/certificates/default.png"; // รูปสำรองถ้าหาไม่เจอ
+<%
+    let bg = "";
+
+    if(course.includes("HTML")) bg="/resource/cerhtml.png";
+    else if(course.includes("CSS")) bg="/resource/cercss.png";
+    else if(course.includes("Javascript")) bg="/resource/cerjava.png";
+    else if(course.includes("C")) bg="/resource/cerc.png";
+    else if(course.includes("Python")) bg="/resource/cerpython.png";
+    else bg="/certificates/default.png";
     %>
 
-    <div class="certificate-container">
-        <img src="<%= bg %>" alt="Certificate Background">
-        
-        <div class="name-overlay">
-            <h1><%= name %></h1>
-        </div>
+<div class="certificate-container" id="certificate">
+    <img src="<%= bg %>" alt="Certificate Background">
+
+    <div class="name-overlay">
+        <h1><%= name %></h1>
     </div>
+</div>
+
+<button class="download-btn no-print" onclick="downloadCertificate()">Download Certificate</button>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+function downloadCertificate(){
+
+    const certificate=document.getElementById("certificate");
+
+    html2canvas(certificate,{
+        scale:2,
+        useCORS:true
+    }).then(canvas=>{
+
+        const link=document.createElement("a");
+        link.download="certificate.png";
+        link.href=canvas.toDataURL("image/png");
+        link.click();
+
+    });
+}
+</script>
 
 </body>
 </html>

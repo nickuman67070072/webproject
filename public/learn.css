@@ -233,7 +233,18 @@ button {
         transform: translateY(0);
     }
 }
-
+.locked{
+    background:#ccc;
+    color:#666;
+    cursor:not-allowed;
+    pointer-events:none;
+    opacity:0.7;
+}
+.lesson-check{
+    margin-left:auto;
+    color:#22c55e;
+    font-weight:bold;
+}
 .card:nth-child(1) { animation-delay: 0.2s; }
 .card:nth-child(2) { animation-delay: 0.4s; }
 .card:nth-child(3) { animation-delay: 0.6s; }
