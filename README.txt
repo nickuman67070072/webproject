@@ -1,3 +1,5 @@
+เริ่มต้นใช้งานเว็บไซต์ โดยการกดไปที่ไฟล์ start.bat
+
 username และ password สำหรับแต่ละ actor
 
 Actor 1: User Free
