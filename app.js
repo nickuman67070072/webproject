@@ -476,12 +476,19 @@ app.post('/login', (req, res) => {
 });
 /* ===== FORGOT PASSWORD ===== */
 app.post('/forgot', (req, res) => {
-    const { username, newpassword } = req.body;
+    const { username, newpassword, confirm } = req.body;
 
-    if (!username || !newpassword) {
+    if (!username || !newpassword || !confirm) {
         return res.json({
             success: false,
             message: "กรุณากรอกข้อมูลให้ครบ"
+        });
+    }
+
+    if (newpassword !== confirm) {
+        return res.json({
+            success: false,
+            message: "รหัสผ่านไม่ตรงกัน"
         });
     }
 
