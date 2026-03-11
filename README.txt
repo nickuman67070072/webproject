@@ -1,0 +1,13 @@
+username และ password สำหรับแต่ละ actor
+
+Actor 1: User Free
+username: user
+password: user
+
+Actor 2: User Premium
+username: user1
+password: user1
+
+Actor 3: Admin
+username: admin
+password: admin
